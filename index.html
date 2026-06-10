@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>剪断の原理 — スリッター・シャーリングのメカニズム</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#161D29;          /* 鋼鉄紺 */
+    --panel:#1F2937;       /* 焼入れ青 */
+    --panel2:#27334A;
+    --line:#3A475E;
+    --ink:#E9EDF2;         /* 刃文白 */
+    --sub:#93A0B4;         /* 鈍色 */
+    --acc:#F08A3C;         /* 焼戻し橙 */
+    --acc2:#5CA8D8;        /* 青熱 */
+    --good:#6FBF8E;
+    --warn:#E06A5A;
+    --mono:'JetBrains Mono',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);color:var(--ink);
+    font-family:'Noto Sans JP',sans-serif;font-size:15.5px;line-height:1.95;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:0 20px}
+
+  /* ---------- hero ---------- */
+  header{padding:64px 0 40px;border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.25em;color:var(--acc);text-transform:uppercase}
+  h1{font-family:'Shippori Mincho',serif;font-weight:800;font-size:clamp(30px,6vw,46px);line-height:1.35;margin:14px 0 10px}
+  .lede{color:var(--sub);max-width:620px}
+  .heroline{margin-top:28px}
+  .heroline svg{width:100%;height:auto;display:block}
+
+  /* ---------- sections ---------- */
+  section{padding:52px 0 8px}
+  .secno{font-family:var(--mono);font-size:12px;color:var(--acc);letter-spacing:.2em}
+  h2{font-family:'Shippori Mincho',serif;font-weight:800;font-size:clamp(22px,4vw,30px);margin:6px 0 16px}
+  h3{font-size:16.5px;font-weight:700;margin:26px 0 8px;color:var(--ink)}
+  p{margin:0 0 14px;color:#C7CFDB}
+  p strong{color:var(--ink)}
+  em{font-style:normal;color:var(--acc);font-weight:700}
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;margin:18px 0}
+  .panel.tight{padding:12px 14px}
+  .caption{font-size:12.5px;color:var(--sub);margin-top:8px;line-height:1.7}
+  .figsvg{width:100%;height:auto;display:block;border-radius:6px;background:#141B26}
+
+  /* controls */
+  .ctrl{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px}
+  .ctrl label{font-size:13px;color:var(--sub);white-space:nowrap}
+  input[type=range]{flex:1;min-width:140px;accent-color:var(--acc);height:24px}
+  button.play{
+    background:var(--acc);color:#1A130C;border:none;border-radius:6px;
+    font-family:'Noto Sans JP';font-weight:700;font-size:13.5px;
+    padding:8px 18px;cursor:pointer;
+  }
+  button.play:active{transform:translateY(1px)}
+  .val{font-family:var(--mono);font-size:13px;color:var(--acc);min-width:64px;text-align:right}
+
+  .stagebadge{
+    display:inline-block;font-family:var(--mono);font-size:12.5px;
+    border:1px solid var(--acc);color:var(--acc);border-radius:4px;
+    padding:2px 10px;margin-top:10px;
+  }
+
+  /* legend chips */
+  .chips{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--sub)}
+  .chip{display:flex;align-items:center;gap:6px}
+  .sw{width:14px;height:14px;border-radius:3px;display:inline-block}
+
+  /* quality meter */
+  .meter{margin-top:12px}
+  .meter .bar{height:10px;border-radius:5px;background:#141B26;overflow:hidden;border:1px solid var(--line)}
+  .meter .fill{height:100%;border-radius:5px;transition:width .25s,background .25s}
+  .meter .lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-top:4px}
+  .verdict{font-size:13.5px;margin-top:8px;line-height:1.7}
+
+  /* table */
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin:14px 0}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top;line-height:1.7}
+  th{background:var(--panel2);font-weight:700;color:var(--ink);white-space:nowrap}
+  td{color:#C7CFDB}
+  td .em{color:var(--acc);font-weight:700}
+
+  /* formula */
+  .formula{
+    font-family:var(--mono);font-size:14.5px;color:var(--ink);
+    background:#141B26;border:1px solid var(--line);border-radius:8px;
+    padding:14px 16px;margin:14px 0;overflow-x:auto;white-space:nowrap;
+  }
+  .formula small{color:var(--sub);font-family:'Noto Sans JP';font-size:12px;white-space:normal}
+
+  /* 3D */
+  #three-wrap{position:relative;border-radius:8px;overflow:hidden;background:#10151F;border:1px solid var(--line)}
+  #three-canvas{width:100%;height:380px;display:block;touch-action:none;cursor:grab}
+  #three-hint{
+    position:absolute;left:12px;bottom:10px;font-family:var(--mono);
+    font-size:11px;color:var(--sub);pointer-events:none;
+  }
+  .force-readout{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px}
+  .force-box{flex:1;min-width:200px;background:#141B26;border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+  .force-box .k{font-size:12px;color:var(--sub)}
+  .force-box .v{font-family:var(--mono);font-size:21px;margin-top:2px}
+  .force-box .v.acc{color:var(--acc)}
+  .force-box .v.sub2{color:var(--acc2)}
+
+  footer{padding:44px 0 60px;border-top:1px solid var(--line);margin-top:48px;color:var(--sub);font-size:13px;line-height:1.9}
+
+  @media (max-width:560px){
+    body{font-size:14.5px}
+    #three-canvas{height:300px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="eyebrow">TECHNICAL NOTE / SHEAR CUTTING</div>
+    <h1>剪断の原理<br>— スリッター・シャーリングのメカニズム —</h1>
+    <p class="lede">刃物は材料を「切る」のではなく「ちぎる準備をして、破断させる」。剪断加工の本質を、断面のミクロな挙動から機械の機構まで、動く図解で読み解く。</p>
+    <div class="heroline">
+      <svg viewBox="0 0 840 90" aria-hidden="true">
+        <defs>
+          <linearGradient id="hg" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#F08A3C" stop-opacity="0"/>
+            <stop offset=".5" stop-color="#F08A3C"/>
+            <stop offset="1" stop-color="#F08A3C" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <rect x="60" y="40" width="720" height="14" fill="#27334A" stroke="#3A475E"/>
+        <path d="M60 40 L420 40 L426 54 L780 54" fill="none" stroke="url(#hg)" stroke-width="2.5"/>
+        <path d="M398 6 L426 40 L412 44 Z" fill="#5CA8D8"/>
+        <path d="M452 88 L426 54 L440 50 Z" fill="#5CA8D8"/>
+        <text x="404" y="80" font-family="JetBrains Mono" font-size="10" fill="#93A0B4">crack meets crack — これが剪断</text>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ==================== 1. 剪断の3段階 ==================== -->
+<section id="s1">
+  <div class="secno">01 / PRINCIPLE</div>
+  <h2>剪断のしくみ — 3つの段階</h2>
+  <p>上刃と下刃のあいだに材料を挟み、刃を食い込ませると、材料内部にはせん断応力が集中します。プロセスは大きく <strong>① 弾性変形 → ② 塑性変形(せん断面の生成)→ ③ 亀裂発生・破断</strong> の3段階で進みます。</p>
+  <p>重要なのは、刃先が板厚を最後まで貫通するわけではないこと。実際には板厚の <em>数十%程度食い込んだ時点で、上下の刃先から亀裂が走り、両者が出会って一気に分離</em> します。「刃で切る部分」と「亀裂で破断する部分」の2つで切口ができるのです。</p>
+
+  <div class="panel">
+    <svg id="shearSvg" class="figsvg" viewBox="0 0 700 430" role="img" aria-label="剪断プロセスの断面アニメーション"></svg>
+    <div class="stagebadge" id="stageBadge">STAGE 1 — 弾性変形</div>
+    <div class="ctrl">
+      <button class="play" id="shearPlay">▶ 再生</button>
+      <label>進行</label>
+      <input type="range" id="shearScrub" min="0" max="1000" value="0">
+    </div>
+    <div class="caption">スライダーで切断の進行を手動スクラブできます。上刃の食い込み → 上下刃先からの亀裂進展 → 破断・分離、の順に観察してください。</div>
+  </div>
+</section>
+
+<!-- ==================== 2. 切断面の読み方 ==================== -->
+<section id="s2">
+  <div class="secno">02 / READING THE EDGE</div>
+  <h2>切断面は4つのゾーンでできている</h2>
+  <p>剪断で切った端面をルーペで見ると、上から順に4つの領域が並んでいます。この比率が、<strong>クリアランス・刃先状態・材料特性の「カルテ」</strong>になります。切口を読めれば、刃とセッティングの良否が分かります。</p>
+
+  <div class="panel">
+    <svg class="figsvg" viewBox="0 0 700 330" role="img" aria-label="切断面の4ゾーン図解">
+      <defs>
+        <linearGradient id="burnish" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#7FB6DC"/><stop offset="1" stop-color="#5CA8D8"/>
+        </linearGradient>
+      </defs>
+      <!-- sheet body -->
+      <rect x="80" y="60" width="270" height="200" fill="#2B3950" stroke="#3A475E"/>
+      <text x="120" y="166" font-size="14" fill="#93A0B4" font-family="Noto Sans JP">母材(板厚 t)</text>
+      <!-- edge zones -->
+      <!-- rollover -->
+      <path d="M350 60 Q374 64 378 92 L350 92 Z" fill="#C9A227"/>
+      <!-- burnished -->
+      <rect x="350" y="92" width="28" height="72" fill="url(#burnish)"/>
+      <!-- fracture -->
+      <path d="M378 164 L350 164 L350 244 L398 244 Z" fill="#8A6450"/>
+      <path d="M378 164 L386 176 L380 190 L390 204 L384 220 L394 232 L398 244" fill="none" stroke="#5A4034" stroke-width="2"/>
+      <!-- burr -->
+      <path d="M350 244 L398 244 L404 262 L394 252 L350 260 Z" fill="#E06A5A"/>
+      <!-- thickness dim -->
+      <line x1="60" y1="60" x2="60" y2="260" stroke="#93A0B4" stroke-width="1"/>
+      <line x1="54" y1="60" x2="66" y2="60" stroke="#93A0B4"/>
+      <line x1="54" y1="260" x2="66" y2="260" stroke="#93A0B4"/>
+      <text x="34" y="166" font-family="JetBrains Mono" font-size="12" fill="#93A0B4">t</text>
+      <!-- labels -->
+      <g font-family="Noto Sans JP" font-size="14">
+        <line x1="382" y1="74" x2="450" y2="74" stroke="#C9A227" stroke-dasharray="3 3"/>
+        <text x="458" y="79" fill="#C9A227" font-weight="700">① だれ(ロールオーバー)</text>
+        <text x="458" y="98" fill="#93A0B4" font-size="12">刃の食い込み始めに引き込まれた丸み</text>
+
+        <line x1="382" y1="128" x2="450" y2="128" stroke="#5CA8D8" stroke-dasharray="3 3"/>
+        <text x="458" y="133" fill="#5CA8D8" font-weight="700">② せん断面</text>
+        <text x="458" y="152" fill="#93A0B4" font-size="12">刃で擦られた光沢のある平滑面</text>
+
+        <line x1="392" y1="204" x2="450" y2="204" stroke="#B08368" stroke-dasharray="3 3"/>
+        <text x="458" y="209" fill="#C99A7E" font-weight="700">③ 破断面</text>
+        <text x="458" y="228" fill="#93A0B4" font-size="12">亀裂で引きちぎられた粗い面</text>
+
+        <line x1="404" y1="256" x2="450" y2="256" stroke="#E06A5A" stroke-dasharray="3 3"/>
+        <text x="458" y="261" fill="#E06A5A" font-weight="700">④ かえり(バリ)</text>
+        <text x="458" y="280" fill="#93A0B4" font-size="12">最後に分離した側に残る突起</text>
+      </g>
+    </svg>
+    <div class="caption">一般的な目安:適正条件では「せん断面が板厚の 1/3〜1/2、だれ・かえりが小さい」状態。せん断面が極端に多い/少ない、かえりが大きい、といった変化は条件異常のサインです。</div>
+  </div>
+</section>
+
+<!-- ==================== 3. クリアランス ==================== -->
+<section id="s3">
+  <div class="secno">03 / CLEARANCE</div>
+  <h2>クリアランス — 剪断品質を決める最重要パラメータ</h2>
+  <p>クリアランスとは <strong>上刃と下刃の水平方向のすき間</strong> のこと。通常は板厚 t に対する比率(%)で管理し、軟鋼で <em>おおむね t の 5〜10%</em> が目安です(材質・硬さ・板厚で変わります)。</p>
+  <p>なぜこの値か。剪断の最終段階では上下の刃先からそれぞれ亀裂が走りますが、<strong>適正クリアランスのとき2本の亀裂が一直線上で出会い</strong>、最小のエネルギーできれいに破断します。狭すぎれば亀裂がすれ違って「二次せん断」が起き、広すぎれば材料が引きちぎられて、だれ・かえり・反りが増えます。</p>
+
+  <div class="panel">
+    <svg id="clrSvg" class="figsvg" viewBox="0 0 700 400" role="img" aria-label="クリアランスシミュレータ"></svg>
+    <div class="ctrl">
+      <label>クリアランス c/t</label>
+      <input type="range" id="clrRange" min="15" max="180" value="70">
+      <span class="val" id="clrVal">7.0 %</span>
+    </div>
+    <div class="meter">
+      <div class="bar"><div class="fill" id="clrFill"></div></div>
+      <div class="lbl"><span>切口品質</span><span id="clrQword">良好</span></div>
+    </div>
+    <div class="verdict" id="clrVerdict"></div>
+    <div class="chips">
+      <span class="chip"><span class="sw" style="background:#C9A227"></span>だれ</span>
+      <span class="chip"><span class="sw" style="background:#5CA8D8"></span>せん断面</span>
+      <span class="chip"><span class="sw" style="background:#8A6450"></span>破断面</span>
+      <span class="chip"><span class="sw" style="background:#E06A5A"></span>かえり</span>
+    </div>
+  </div>
+
+  <h3>刃物メーカーの視点</h3>
+  <p>クリアランス過小は切口がきれいに見えても、<strong>刃先への面圧と摩擦が増えて摩耗・チッピングを早めます</strong>。逆に過大は刃は楽でも製品品質が崩れる。つまりクリアランス管理は「製品品質」と「刃物寿命」のトレードオフを最適点に置く作業であり、刃の再研磨で外径・厚みが変わればセットし直しが必要になる、という点までがワンセットです。</p>
+</section>
+
+<!-- ==================== 4. シャーリング ==================== -->
+<section id="s4">
+  <div class="secno">04 / SHEARING MACHINE</div>
+  <h2>シャーリング — 「斜めの刃」が力を激減させる</h2>
+  <p>板を全幅いっぺんに剪断しようとすると、必要な力は「せん断抵抗 × 切断長 × 板厚」。幅2.5 mの厚板なら数百トンという非現実的な力になります。そこでシャーリングは <strong>上刃を 1〜3°ほど傾け(シャー角/レーキ角)、ハサミのように端から順に切り進める</strong> 構造をとります。</p>
+  <p>傾けることで、ある瞬間に実際に剪断しているのは <em>板厚ぶんの短い区間だけ</em> になり、必要な力は劇的に下がります。</p>
+
+  <div class="formula">
+    平刃:  F = τ · L · t &nbsp;&nbsp;&nbsp;&nbsp; 傾斜刃:  F ≒ τ · t² / (2·tanα)<br>
+    <small>τ:せん断抵抗 [N/mm²] L:切断長 [mm] t:板厚 [mm] α:シャー角。傾斜刃では F が切断長 L に依存しなくなる点がポイント。</small>
+  </div>
+
+  <div class="panel">
+    <svg id="rakeSvg" class="figsvg" viewBox="0 0 700 360" role="img" aria-label="シャー角と切断力"></svg>
+    <div class="ctrl">
+      <label>シャー角 α</label>
+      <input type="range" id="rakeRange" min="5" max="35" value="20">
+      <span class="val" id="rakeVal">2.0°</span>
+    </div>
+    <div class="force-readout">
+      <div class="force-box">
+        <div class="k">平刃で全幅同時に切る場合(参考)</div>
+        <div class="v sub2" id="fFlat">—</div>
+      </div>
+      <div class="force-box">
+        <div class="k">傾斜刃の必要切断力</div>
+        <div class="v acc" id="fRake">—</div>
+      </div>
+      <div class="force-box">
+        <div class="k">力の低減率</div>
+        <div class="v" id="fRatio">—</div>
+      </div>
+    </div>
+    <div class="caption">条件例:軟鋼 τ=400 N/mm²、板厚 t=6 mm、切断長 L=2,500 mm。シャー角を大きくするほど力は下がりますが、切り落とし材の<strong>反り・ねじれ・キャンバー</strong>が増えるため、薄板ほど小さい角度が選ばれます。ここにもトレードオフがあります。</div>
+  </div>
+
+  <p>このほか実機では、材料を押さえる<strong>板押え(ホールドダウン)</strong>、切り口の引きちぎれを防ぐ下刃側の<strong>テーブル支持</strong>、そして上下刃のクリアランスを板厚ごとに調整する機構が組み合わさって、はじめて安定した直線剪断が成立します。</p>
+</section>
+
+<!-- ==================== 5. スリッター ==================== -->
+<section id="s5">
+  <div class="secno">05 / SLITTER</div>
+  <h2>スリッター — 回転する丸刃で連続剪断する</h2>
+  <p>スリッターは、シャーリングの「上刃・下刃」を<strong>上下2本のアーバーに組んだ丸刃(回転刃)</strong>に置き換えたものです。コイル材を連続的に通板しながら、各丸刃ペアの噛み合い点で剪断が連続的に起こり、広幅コイルを複数条に切り分けます。原理は直刃の剪断とまったく同じで、<strong>切る瞬間の断面だけを見ればシャーリングと同一</strong>です。</p>
+  <p>直刃との違いはセッティング・パラメータが2つになること。</p>
+  <p><strong>① クリアランス(横方向)</strong>:上刃と下刃の側面同士のすき間。直刃と同じく板厚比で管理。<br>
+  <strong>② ラップ量(縦方向の噛み合い)</strong>:上刃と下刃が上下方向にどれだけ重なるか。薄板ではプラスのラップ、厚板ではゼロ〜マイナス(隙間)に設定し、亀裂破断をコントロールします。</p>
+
+  <div class="panel">
+    <div id="three-wrap">
+      <canvas id="three-canvas"></canvas>
+      <div id="three-hint">drag / swipe で回転 · 自動回転中</div>
+    </div>
+    <div class="caption">3Dモデル:上下アーバーに組まれた丸刃(明るい金属色)、スペーサー(暗色)、下アーバーのゴムリング=ストリッパー(橙)。ストリッパーは材料を下刃に押し付けて送りを安定させ、刃への巻き付きを防ぐ役割を持ちます。ストリップは刃の噛み合い点までは1枚で、<strong>刃を通過した瞬間から条に分離</strong>し、下流に行くほど条間が開いていきます。</div>
+  </div>
+
+  <div class="panel">
+    <svg class="figsvg" viewBox="0 0 700 350" role="img" aria-label="ラップ量とクリアランスの定義">
+      <defs>
+        <linearGradient id="kn" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#D7DEE8"/><stop offset="1" stop-color="#9AA7B8"/>
+        </linearGradient>
+      </defs>
+      <!-- strip -->
+      <rect x="60" y="168" width="580" height="16" fill="#2B3950" stroke="#3A475E"/>
+      <text x="68" y="160" font-size="12" fill="#93A0B4" font-family="Noto Sans JP">材料(板厚 t)</text>
+      <!-- upper knife (left of pair) -->
+      <g>
+        <rect x="240" y="40" width="70" height="144" rx="4" fill="url(#kn)" stroke="#7B8798"/>
+        <text x="247" y="64" font-size="12" fill="#3A475E" font-family="Noto Sans JP" font-weight="700">上刃</text>
+      </g>
+      <!-- lower knife (right of pair) -->
+      <g>
+        <rect x="318" y="168" width="70" height="144" rx="4" fill="url(#kn)" stroke="#7B8798"/>
+        <text x="328" y="296" font-size="12" fill="#3A475E" font-family="Noto Sans JP" font-weight="700">下刃</text>
+      </g>
+      <!-- clearance dim -->
+      <line x1="310" y1="120" x2="318" y2="120" stroke="#F08A3C" stroke-width="2"/>
+      <line x1="310" y1="100" x2="310" y2="140" stroke="#F08A3C" stroke-width="1"/>
+      <line x1="318" y1="100" x2="318" y2="140" stroke="#F08A3C" stroke-width="1"/>
+      <text x="338" y="112" font-size="13" fill="#F08A3C" font-family="Noto Sans JP" font-weight="700">クリアランス c</text>
+      <text x="338" y="130" font-size="11.5" fill="#93A0B4" font-family="Noto Sans JP">(横方向すき間 ≒ t × 数%)</text>
+      <!-- lap dim -->
+      <line x1="206" y1="168" x2="206" y2="184" stroke="#5CA8D8" stroke-width="2"/>
+      <line x1="198" y1="168" x2="240" y2="168" stroke="#5CA8D8" stroke-width="1" stroke-dasharray="3 3"/>
+      <line x1="198" y1="184" x2="318" y2="184" stroke="#5CA8D8" stroke-width="1" stroke-dasharray="3 3"/>
+      <text x="60" y="206" font-size="13" fill="#5CA8D8" font-family="Noto Sans JP" font-weight="700">ラップ量</text>
+      <text x="60" y="224" font-size="11.5" fill="#93A0B4" font-family="Noto Sans JP">(上下刃の縦方向の噛み合い)</text>
+      <!-- crack arrows -->
+      <path d="M310 184 L318 168" stroke="#E06A5A" stroke-width="2.5"/>
+      <text x="406" y="206" font-size="12.5" fill="#E06A5A" font-family="Noto Sans JP">剪断はこの対角線上で起こる</text>
+    </svg>
+    <div class="caption">正面(通板方向)から見た丸刃ペアの噛み合い部。直刃剪断の「上刃・下刃」がそのまま回転体になったものと考えると理解しやすい。クリアランスとラップ量の組み合わせで、切口の「だれ・せん断面・破断面・かえり」の比率を作り込みます。</div>
+  </div>
+
+  <h3>スリッター特有の不良との対応</h3>
+  <table>
+    <tr><th>現象</th><th>主な原因</th></tr>
+    <tr><td>かえり(バリ)が大きい</td><td><span class="em">クリアランス過大</span>・刃先摩耗・ラップ量不適</td></tr>
+    <tr><td>だれが大きい/エッジが丸い</td><td>クリアランス過大・ラップ量不足</td></tr>
+    <tr><td>二次せん断・端面の段</td><td><span class="em">クリアランス過小</span></td></tr>
+    <tr><td>条のキャンバー(横曲がり)</td><td>左右クリアランス不均一・張力バランス不良</td></tr>
+    <tr><td>刃の早期摩耗・チッピング</td><td>クリアランス過小・材料硬度に対する刃材選定不適・芯振れ</td></tr>
+  </table>
+</section>
+
+<!-- ==================== 6. まとめ ==================== -->
+<section id="s6">
+  <div class="secno">06 / SUMMARY</div>
+  <h2>まとめ — 剪断は「制御された破壊」</h2>
+  <p>剪断加工の本質は、刃で材料を最後まで切り進めることではなく、<strong>刃先で亀裂の起点を正確に作り、狙った線上で破断させる</strong>ことにあります。だからこそ、</p>
+  <p>・<strong>クリアランス</strong>が亀裂の出会い方を決め、切口品質と刃物寿命を同時に支配する<br>
+  ・<strong>シャー角(直刃)/ラップ量(丸刃)</strong>が、力の大きさと変形(反り・かえり)のバランスを決める<br>
+  ・<strong>刃先の鋭利さ</strong>が亀裂発生のタイミングを決め、摩耗すれば「だれ・かえり増大」として切口に現れる</p>
+  <p>切口の4ゾーンを読み、クリアランスとラップを管理することは、そのまま刃物の状態診断と寿命管理につながります。剪断理論は、刃物を「作る側」と「使う側」の共通言語です。</p>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    技術解説資料 — 剪断加工の原理(スリッター/シャーリング)。図はすべて模式図であり、寸法比率・推奨値は一般的な軟鋼の目安です。実際のセッティングは材質・板厚・要求品質に応じて調整してください。
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ============================================================
+   1) 剪断3段階アニメーション
+   ============================================================ */
+(function(){
+  const svg = document.getElementById('shearSvg');
+  const NS = 'http://www.w3.org/2000/svg';
+  const badge = document.getElementById('stageBadge');
+  const scrub = document.getElementById('shearScrub');
+  const playBtn = document.getElementById('shearPlay');
+
+  // layout constants
+  const sheetTop = 200, sheetBot = 264, T = sheetBot - sheetTop; // thickness 64
+  const edgeX = 350;           // lower blade edge
+  const clr = 7;               // clearance px
+  const upX = edgeX + clr;     // upper blade edge
+
+  function el(tag, attrs){
+    const e = document.createElementNS(NS, tag);
+    for(const k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+
+  // static scenery built once
+  function buildStatic(){
+    svg.innerHTML = '';
+    const defs = el('defs', {});
+    defs.innerHTML = '<linearGradient id="blade" x1="0" y1="0" x2="0" y2="1">'+
+      '<stop offset="0" stop-color="#D7DEE8"/><stop offset="1" stop-color="#9AA7B8"/></linearGradient>';
+    svg.appendChild(defs);
+
+    // lower blade / die (supports left side)
+    svg.appendChild(el('rect',{x:90,y:sheetBot,width:edgeX-90,height:110,fill:'url(#blade)',stroke:'#7B8798'}));
+    const dieLbl = el('text',{x:140,y:sheetBot+62,'font-size':14,fill:'#3A475E','font-family':'Noto Sans JP','font-weight':700});
+    dieLbl.textContent = '下刃(固定)'; svg.appendChild(dieLbl);
+
+    // hold-down pad
+    svg.appendChild(el('rect',{x:110,y:sheetTop-46,width:160,height:46,fill:'#33405A',stroke:'#3A475E'}));
+    const hdLbl = el('text',{x:128,y:sheetTop-18,'font-size':12.5,fill:'#93A0B4','font-family':'Noto Sans JP'});
+    hdLbl.textContent = '板押え'; svg.appendChild(hdLbl);
+
+    // dynamic groups
+    g.upper = el('g',{}); svg.appendChild(g.upper);
+    g.left  = el('g',{}); svg.appendChild(g.left);
+    g.right = el('g',{}); svg.appendChild(g.right);
+    g.crack = el('g',{}); svg.appendChild(g.crack);
+    g.note  = el('g',{}); svg.appendChild(g.note);
+
+    // clearance annotation
+    const ca = el('g',{});
+    ca.appendChild(el('line',{x1:edgeX,y1:sheetBot+86,x2:upX,y2:sheetBot+86,stroke:'#F08A3C','stroke-width':2}));
+    ca.appendChild(el('line',{x1:edgeX,y1:sheetBot+78,x2:edgeX,y2:sheetBot+94,stroke:'#F08A3C'}));
+    ca.appendChild(el('line',{x1:upX,y1:sheetBot+78,x2:upX,y2:sheetBot+94,stroke:'#F08A3C'}));
+    const ct = el('text',{x:upX+10,y:sheetBot+91,'font-size':12,fill:'#F08A3C','font-family':'Noto Sans JP'});
+    ct.textContent = 'クリアランス c'; ca.appendChild(ct);
+    svg.appendChild(ca);
+  }
+
+  const g = {};
+  buildStatic();
+
+  const ease = x => x<0?0:x>1?1:x*x*(3-2*x);
+
+  function render(s){
+    // phase mapping
+    // 0–0.18 approach/elastic, 0.18–0.55 plastic penetration to 38%t,
+    // 0.55–0.78 crack growth, 0.78–1 separation/drop
+    const penMax = 0.38*T;
+    let pen = 0, crack = 0, drop = 0, elastic = 0;
+    if (s < 0.18){ elastic = ease(s/0.18); }
+    else if (s < 0.55){ elastic = 1; pen = penMax*ease((s-0.18)/0.37); }
+    else if (s < 0.78){ elastic = 1; pen = penMax; crack = ease((s-0.55)/0.23); }
+    else { elastic = 1; pen = penMax; crack = 1; drop = ease((s-0.78)/0.22); }
+
+    // displacement of the right-hand portion (still attached until fracture)
+    const elasticDip = elastic*3*(pen>0 ? Math.max(0, 1-pen/6) : 1);
+    const d = pen + elasticDip;                 // shear offset of right side
+    const dropOff = drop*(T*0.95);              // extra fall after fracture
+    const bladeBottom = sheetTop - 60 + elastic*60 + pen + dropOff*0.7;
+
+    // upper blade
+    g.upper.innerHTML = '';
+    g.upper.appendChild(el('rect',{x:upX,y:bladeBottom-160,width:230,height:160,fill:'url(#blade)',stroke:'#7B8798'}));
+    const ub = el('text',{x:upX+78,y:bladeBottom-128,'font-size':14,fill:'#3A475E','font-family':'Noto Sans JP','font-weight':700});
+    ub.textContent = '上刃(降下)'; g.upper.appendChild(ub);
+    g.upper.appendChild(el('path',{d:`M${upX} ${bladeBottom-14} L${upX} ${bladeBottom} L${upX+14} ${bladeBottom}`,fill:'none',stroke:'#F08A3C','stroke-width':2}));
+
+    const ro = Math.min(9, d*0.32);             // rollover radius (top, left piece)
+    const rb = ro*0.7;                          // rollover (bottom, right piece)
+    g.left.innerHTML = ''; g.right.innerHTML = '';
+
+    if (drop <= 0){
+      /* ---- material is ONE connected body: shear band deforms between the blade edges ---- */
+      const body = el('path',{d:
+        `M90 ${sheetTop}`+
+        ` L${edgeX-ro} ${sheetTop}`+                                        // top surface, left side
+        ` C ${edgeX+1} ${sheetTop+d*0.25}, ${upX-1} ${sheetTop+d*0.75}, ${upX+rb} ${sheetTop+d}`+ // S-curve through shear band (top)
+        ` L610 ${sheetTop+d}`+                                              // top surface, right side (displaced)
+        ` L610 ${sheetBot+d}`+
+        ` L${upX+rb} ${sheetBot+d}`+                                        // bottom surface, right side
+        ` C ${upX-1} ${sheetBot+d*0.75}, ${edgeX+1} ${sheetBot+d*0.25}, ${edgeX-ro} ${sheetBot}`+ // S-curve (bottom)
+        ` L90 ${sheetBot} Z`,
+        fill:'#2B3950',stroke:'#3A475E'});
+      g.left.appendChild(body);
+
+      // shear deformation band between the two blade tips
+      if (pen > 1){
+        const tipU = {x:upX, y:sheetTop+pen};
+        const tipL = {x:edgeX, y:sheetBot};
+        g.left.appendChild(el('path',{d:
+          `M${tipU.x} ${tipU.y} L${tipU.x+3.5} ${tipU.y} L${tipL.x+3.5} ${tipL.y} L${tipL.x} ${tipL.y} Z`,
+          fill:'#5CA8D8',opacity:.4}));
+        // burnished faces forming along each blade flank
+        g.left.appendChild(el('rect',{x:upX,y:sheetTop+ (d-pen) ,width:3,height:pen,fill:'#5CA8D8',opacity:.95}));
+        g.left.appendChild(el('rect',{x:edgeX-3,y:sheetBot-pen,width:3,height:pen,fill:'#5CA8D8',opacity:.95}));
+      }
+    } else {
+      /* ---- fracture: NOW the body splits into two pieces ---- */
+      // left piece (held): rollover + burnished band + fracture face
+      const fx = edgeX - clr*0.0;
+      const lp = el('g',{});
+      lp.appendChild(el('path',{d:
+        `M90 ${sheetTop} L${edgeX-ro} ${sheetTop}`+
+        ` Q ${edgeX+clr*0.6} ${sheetTop+ro*1.3} ${upX} ${sheetTop+ro*2.0}`+   // だれ
+        ` L${upX} ${sheetTop+penMax}`+                                        // せん断面(刃に擦られた面)
+        ` L${edgeX} ${sheetBot}`+                                             // 破断面(対角)
+        ` L90 ${sheetBot} Z`,
+        fill:'#2B3950',stroke:'#3A475E'}));
+      lp.appendChild(el('rect',{x:upX-3,y:sheetTop+ro*2.0,width:3,height:penMax-ro*2.0,fill:'#5CA8D8'}));
+      lp.appendChild(el('path',{d:`M${upX} ${sheetTop+penMax} L${edgeX} ${sheetBot}`,stroke:'#8A6450','stroke-width':3}));
+      g.left.appendChild(lp);
+
+      // right piece: falls and tilts, carries burnish band + burr
+      const rOff = pen + dropOff;
+      const tilt = drop*9;
+      const rp = el('g',{transform:`translate(0 ${rOff}) rotate(${tilt} ${upX+40} ${sheetBot})`});
+      rp.appendChild(el('path',{d:
+        `M${upX} ${sheetTop}`+
+        ` L610 ${sheetTop} L610 ${sheetBot} L${edgeX+clr+rb} ${sheetBot}`+
+        ` Q ${edgeX} ${sheetBot-rb} ${edgeX} ${sheetBot-rb*2}`+               // 下側のだれ
+        ` L${edgeX} ${sheetBot-rb*2-2} L${upX} ${sheetTop+penMax} Z`,
+        fill:'#2B3950',stroke:'#3A475E'}));
+      rp.appendChild(el('rect',{x:upX,y:sheetTop,width:3,height:penMax,fill:'#5CA8D8'}));        // せん断面
+      rp.appendChild(el('path',{d:`M${upX} ${sheetTop+penMax} L${edgeX} ${sheetBot-rb*2}`,stroke:'#8A6450','stroke-width':3})); // 破断面
+      rp.appendChild(el('path',{d:`M${upX} ${sheetTop} l-5 -6 l7 4 Z`,fill:'#E06A5A'}));          // かえり
+      g.right.appendChild(rp);
+    }
+
+    // cracks (drawn over the connected body just before fracture)
+    g.crack.innerHTML = '';
+    if (crack>0 && drop<=0){
+      const tipU = {x:upX, y:sheetTop+pen};     // upper blade tip
+      const tipL = {x:edgeX, y:sheetBot};       // lower blade tip
+      const vx = tipL.x-tipU.x, vy = tipL.y-tipU.y;
+      const f = crack*0.48;
+      // jagged crack from upper tip toward lower tip
+      g.crack.appendChild(el('path',{d:
+        `M${tipU.x} ${tipU.y} l${vx*f*0.5+2} ${vy*f*0.5} l${vx*f*0.5-2} ${vy*f*0.5}`,
+        fill:'none',stroke:'#E06A5A','stroke-width':2.5,'stroke-linecap':'round'}));
+      // and from lower tip toward upper tip
+      g.crack.appendChild(el('path',{d:
+        `M${tipL.x} ${tipL.y} l${-vx*f*0.5-2} ${-vy*f*0.5} l${-vx*f*0.5+2} ${-vy*f*0.5}`,
+        fill:'none',stroke:'#E06A5A','stroke-width':2.5,'stroke-linecap':'round'}));
+      if (crack>0.92){
+        const fl = el('text',{x:edgeX-150,y:sheetTop-60,'font-size':13,fill:'#E06A5A','font-family':'Noto Sans JP','font-weight':700});
+        fl.textContent = '亀裂が出会う → 破断'; g.crack.appendChild(fl);
+      }
+    }
+
+    // stage badge
+    let label;
+    if (s<0.18) label = 'STAGE 1 — 弾性変形(刃が接触、材料がたわむ)';
+    else if (s<0.55) label = 'STAGE 2 — 塑性変形(刃が食い込み、せん断面が生成)';
+    else if (s<0.78) label = 'STAGE 3 — 亀裂発生(上下の刃先から亀裂が進展)';
+    else label = 'STAGE 4 — 破断・分離(亀裂が出会い、切り落とし)';
+    badge.textContent = label;
+  }
+
+  render(0);
+
+  scrub.addEventListener('input', ()=>{ stop(); render(scrub.value/1000); });
+
+  let raf = null, t0 = null;
+  const DUR = 5200;
+  function stop(){ if(raf){cancelAnimationFrame(raf);raf=null;playBtn.textContent='▶ 再生';} }
+  function tick(ts){
+    if(!t0) t0 = ts;
+    const s = Math.min((ts-t0)/DUR, 1);
+    scrub.value = Math.round(s*1000);
+    render(s);
+    if (s<1) raf = requestAnimationFrame(tick);
+    else { raf=null; playBtn.textContent='↺ もう一度'; }
+  }
+  playBtn.addEventListener('click', ()=>{
+    if(raf){ stop(); return; }
+    t0 = null; playBtn.textContent = '❚❚ 停止';
+    if (scrub.value >= 990) scrub.value = 0;
+    raf = requestAnimationFrame(function(ts){ t0 = ts - (scrub.value/1000)*DUR; tick(ts); });
+  });
+})();
+
+/* ============================================================
+   2) クリアランス・シミュレータ
+   ============================================================ */
+(function(){
+  const svg = document.getElementById('clrSvg');
+  const NS = 'http://www.w3.org/2000/svg';
+  const range = document.getElementById('clrRange');
+  const valEl = document.getElementById('clrVal');
+  const fill = document.getElementById('clrFill');
+  const qword = document.getElementById('clrQword');
+  const verdict = document.getElementById('clrVerdict');
+
+  function el(tag, attrs, txt){
+    const e = document.createElementNS(NS, tag);
+    for(const k in attrs) e.setAttribute(k, attrs[k]);
+    if (txt!==undefined) e.textContent = txt;
+    return e;
+  }
+
+  function render(cPct){
+    svg.innerHTML = '';
+    const defs = el('defs',{});
+    defs.innerHTML = '<linearGradient id="blade2" x1="0" y1="0" x2="0" y2="1">'+
+      '<stop offset="0" stop-color="#D7DEE8"/><stop offset="1" stop-color="#9AA7B8"/></linearGradient>';
+    svg.appendChild(defs);
+
+    /* ---- left: blades + crack geometry ---- */
+    const top=120, bot=240, T=bot-top;
+    const lowerEdge=250;
+    const cPx = Math.max(2, (cPct/100)*T*1.6); // exaggerate for visibility
+    const upperEdge = lowerEdge + cPx;
+
+    // sheet
+    svg.appendChild(el('rect',{x:60,y:top,width:330,height:T,fill:'#2B3950',stroke:'#3A475E'}));
+    // lower blade
+    svg.appendChild(el('rect',{x:80,y:bot,width:lowerEdge-80,height:80,fill:'url(#blade2)',stroke:'#7B8798'}));
+    svg.appendChild(el('text',{x:120,y:bot+48,'font-size':13,fill:'#3A475E','font-family':'Noto Sans JP','font-weight':700},'下刃'));
+    // upper blade (penetrated ~35%)
+    const pen = T*0.35;
+    svg.appendChild(el('rect',{x:upperEdge,y:top-80+pen,width:170,height:80,fill:'url(#blade2)',stroke:'#7B8798'}));
+    svg.appendChild(el('text',{x:upperEdge+58,y:top-30+pen,'font-size':13,fill:'#3A475E','font-family':'Noto Sans JP','font-weight':700},'上刃'));
+
+    // cracks from both tips
+    const tipU = {x:upperEdge, y:top+pen};
+    const tipL = {x:lowerEdge, y:bot};
+    let meet = cPct>=4.5 && cPct<=11;
+    if (meet){
+      svg.appendChild(el('line',{x1:tipU.x,y1:tipU.y,x2:tipL.x,y2:tipL.y,stroke:'#6FBF8E','stroke-width':3,'stroke-linecap':'round'}));
+      svg.appendChild(el('text',{x:64,y:top-44,'font-size':13,fill:'#6FBF8E','font-family':'Noto Sans JP','font-weight':700},'✓ 上下の亀裂が一直線で出会う'));
+    } else if (cPct < 4.5){
+      // cracks miss each other → secondary shear
+      svg.appendChild(el('line',{x1:tipU.x,y1:tipU.y,x2:tipU.x-4,y2:tipU.y+T*0.34,stroke:'#E06A5A','stroke-width':3,'stroke-linecap':'round'}));
+      svg.appendChild(el('line',{x1:tipL.x,y1:tipL.y,x2:tipL.x+4,y2:tipL.y-T*0.34,stroke:'#E06A5A','stroke-width':3,'stroke-linecap':'round'}));
+      svg.appendChild(el('rect',{x:lowerEdge-2,y:top+T*0.38,width:cPx+8,height:T*0.24,fill:'#E06A5A',opacity:.25}));
+      svg.appendChild(el('text',{x:64,y:top-44,'font-size':13,fill:'#E06A5A','font-family':'Noto Sans JP','font-weight':700},'✕ 亀裂がすれ違う → 二次せん断発生'));
+    } else {
+      svg.appendChild(el('path',{d:`M${tipU.x} ${tipU.y} Q ${tipU.x-cPx*0.5} ${ (tipU.y+tipL.y)/2 } ${tipL.x} ${tipL.y}`,fill:'none',stroke:'#E06A5A','stroke-width':3,'stroke-linecap':'round','stroke-dasharray':'6 4'}));
+      svg.appendChild(el('text',{x:64,y:top-44,'font-size':13,fill:'#E06A5A','font-family':'Noto Sans JP','font-weight':700},'✕ 引きちぎり気味の破断 → だれ・かえり増大'));
+    }
+    // clearance dim
+    svg.appendChild(el('line',{x1:lowerEdge,y1:bot+64,x2:upperEdge,y2:bot+64,stroke:'#F08A3C','stroke-width':2}));
+    svg.appendChild(el('text',{x:upperEdge+8,y:bot+69,'font-size':12,fill:'#F08A3C','font-family':'JetBrains Mono'},'c'));
+
+    /* ---- right: resulting edge profile ---- */
+    const ex=480, eT=top, eB=bot, eTk=eB-eT;
+    // zone proportions (illustrative model)
+    let roll = 0.05 + cPct*0.009;                       // grows with clearance
+    let shear = Math.min(0.62, Math.max(0.16, 0.58 - cPct*0.030));
+    let burr = 3 + (cPct>10 ? (cPct-10)*1.6 : 0) + (cPct<4.5 ? (4.5-cPct)*0.8 : 0);
+    let secondary = cPct<4.5;
+    roll = Math.min(roll, 0.22);
+    let frac = 1 - roll - shear - (secondary?0.18:0);
+
+    let y = eT;
+    // rollover
+    svg.appendChild(el('path',{d:`M${ex} ${y} Q ${ex+26} ${y+4} ${ex+30} ${y+roll*eTk} L${ex} ${y+roll*eTk} Z`,fill:'#C9A227'}));
+    y += roll*eTk;
+    // shear band
+    svg.appendChild(el('rect',{x:ex,y:y,width:30,height:shear*eTk,fill:'#5CA8D8'}));
+    y += shear*eTk;
+    // secondary shear band
+    if (secondary){
+      svg.appendChild(el('rect',{x:ex,y:y+frac*eTk*0.45,width:26,height:0.16*eTk,fill:'#5CA8D8'}));
+      svg.appendChild(el('text',{x:ex+44,y:y+frac*eTk*0.45+14,'font-size':11.5,fill:'#5CA8D8','font-family':'Noto Sans JP'},'二次せん断面'));
+    }
+    // fracture
+    const fH = (1-roll-shear)*eTk;
+    svg.appendChild(el('path',{d:`M${ex+30} ${y} L${ex} ${y} L${ex} ${eB} L${ex+30+cPct*1.6} ${eB} Z`,fill:'#8A6450'}));
+    // burr
+    svg.appendChild(el('path',{d:`M${ex} ${eB} L${ex+30+cPct*1.6} ${eB} L${ex+34+cPct*1.6} ${eB+burr+4} L${ex+20} ${eB+Math.max(2,burr*0.5)} Z`,fill:'#E06A5A'}));
+
+    svg.appendChild(el('text',{x:ex-6,y:eT-16,'font-size':13,fill:'#93A0B4','font-family':'Noto Sans JP'},'予想される切断面プロファイル'));
+
+    // zone % labels
+    svg.appendChild(el('text',{x:ex+74,y:eT+roll*eTk*0.5+5,'font-size':12,fill:'#C9A227','font-family':'JetBrains Mono'},'だれ '+Math.round(roll*100)+'%'));
+    svg.appendChild(el('text',{x:ex+74,y:eT+(roll+shear*0.5)*eTk+5,'font-size':12,fill:'#5CA8D8','font-family':'JetBrains Mono'},'せん断面 '+Math.round(shear*100)+'%'));
+    svg.appendChild(el('text',{x:ex+74,y:eT+(roll+shear)*eTk+fH*0.5,'font-size':12,fill:'#C99A7E','font-family':'JetBrains Mono'},'破断面 '+Math.round((1-roll-shear)*100)+'%'));
+    svg.appendChild(el('text',{x:ex+74,y:eB+14,'font-size':12,fill:'#E06A5A','font-family':'JetBrains Mono'},'かえり '+(burr<5?'小':burr<10?'中':'大')));
+
+    /* ---- meter & verdict ---- */
+    let q, word, color, msg;
+    if (cPct>=5 && cPct<=10){ q=92-Math.abs(cPct-7)*4; word='良好'; color='var(--good)';
+      msg='<strong style="color:var(--good)">適正域。</strong>上下の亀裂が一致してきれいに破断。せん断面・破断面のバランスが良く、かえりも最小。刃物への負担も適正です。'; }
+    else if (cPct<5){ q=Math.max(25, 60-(5-cPct)*9); word='過小'; color='var(--warn)';
+      msg='<strong style="color:var(--warn)">クリアランス過小。</strong>亀裂がすれ違い二次せん断が発生。切口は光って見えますが、刃先の面圧・摩擦が増大し、<strong>摩耗・チッピングを早めます</strong>。'; }
+    else { q=Math.max(20, 80-(cPct-10)*7); word='過大'; color='var(--warn)';
+      msg='<strong style="color:var(--warn)">クリアランス過大。</strong>引きちぎり気味の破断になり、だれ・かえり・破断面が増大。条材では反りやキャンバーの原因にもなります。'; }
+    fill.style.width = q+'%';
+    fill.style.background = color;
+    qword.textContent = word + '(c/t = '+(cPct).toFixed(1)+'%)';
+    verdict.innerHTML = msg;
+    valEl.textContent = cPct.toFixed(1)+' %';
+  }
+
+  range.addEventListener('input', ()=>render(range.value/10));
+  render(range.value/10);
+})();
+
+/* ============================================================
+   3) シャー角と切断力
+   ============================================================ */
+(function(){
+  const svg = document.getElementById('rakeSvg');
+  const NS = 'http://www.w3.org/2000/svg';
+  const range = document.getElementById('rakeRange');
+  const valEl = document.getElementById('rakeVal');
+  const TAU=400, L=2500, T=6; // N/mm2, mm, mm
+  const fFlatN = TAU*L*T;     // 6,000,000 N
+
+  function el(tag, attrs, txt){
+    const e = document.createElementNS(NS, tag);
+    for(const k in attrs) e.setAttribute(k, attrs[k]);
+    if (txt!==undefined) e.textContent = txt;
+    return e;
+  }
+  const tf = n => (n/9806.65).toFixed(n/9806.65<30?1:0); // N → tonf
+
+  function render(deg){
+    const a = deg*Math.PI/180;
+    svg.innerHTML = '';
+    const defs = el('defs',{});
+    defs.innerHTML='<linearGradient id="blade3" x1="0" y1="0" x2="0" y2="1">'+
+      '<stop offset="0" stop-color="#D7DEE8"/><stop offset="1" stop-color="#9AA7B8"/></linearGradient>';
+    svg.appendChild(defs);
+
+    // sheet (front view across width)
+    const top=210, bot=246;
+    svg.appendChild(el('rect',{x:60,y:top,width:580,height:bot-top,fill:'#2B3950',stroke:'#3A475E'}));
+    svg.appendChild(el('text',{x:60,y:bot+26,'font-size':12.5,fill:'#93A0B4','font-family':'Noto Sans JP'},'切断幅 L = 2,500 mm(正面から見た図)'));
+
+    // inclined upper blade — visual angle exaggerated ×6
+    const vis = Math.min(28, deg*6.5);
+    const x0=60, x1=640;
+    const yL = top-6, yR = top-6 - (x1-x0)*Math.tan(vis*Math.PI/180)*0.18;
+    svg.appendChild(el('path',{d:`M${x0} ${yL} L${x1} ${yR} L${x1} ${yR-90} L${x0} ${yL-90} Z`,fill:'url(#blade3)',stroke:'#7B8798'}));
+    svg.appendChild(el('text',{x:300,y:yL-46,'font-size':13.5,fill:'#3A475E','font-family':'Noto Sans JP','font-weight':700},'上刃(傾斜)'));
+
+    // contact zone highlight: instantaneous cut length l = t/tanα
+    const lmm = T/Math.tan(a);
+    const lPx = Math.min(300, Math.max(26, lmm/2500*580*3)); // exaggerated
+    svg.appendChild(el('rect',{x:96,y:top,width:lPx,height:bot-top,fill:'#F08A3C',opacity:.55}));
+    svg.appendChild(el('line',{x1:96,y1:bot+44,x2:96+lPx,y2:bot+44,stroke:'#F08A3C','stroke-width':2}));
+    svg.appendChild(el('text',{x:96+lPx+10,y:bot+49,'font-size':12.5,fill:'#F08A3C','font-family':'Noto Sans JP'},'同時に剪断中の長さ ℓ = t / tanα ≒ '+Math.round(lmm)+' mm'));
+
+    // angle arc
+    svg.appendChild(el('path',{d:`M${x0+150} ${yL - 150*Math.tan(vis*Math.PI/180)*0.18} A 150 150 0 0 1 ${x0+150} ${yL}`,fill:'none',stroke:'#5CA8D8','stroke-width':2}));
+    svg.appendChild(el('text',{x:x0+160,y:yL-10,'font-size':13,fill:'#5CA8D8','font-family':'JetBrains Mono'},'α = '+deg.toFixed(1)+'°(図は誇張)'));
+
+    // arrow showing progressive cut direction
+    svg.appendChild(el('path',{d:`M120 ${top-110} h150 m0 0 l-12 -7 m12 7 l-12 7`,fill:'none',stroke:'#93A0B4','stroke-width':2}));
+    svg.appendChild(el('text',{x:120,y:top-120,'font-size':12,fill:'#93A0B4','font-family':'Noto Sans JP'},'切断が端から進行(ハサミと同じ)'));
+
+    // readouts
+    const fRakeN = TAU*T*T/(2*Math.tan(a));
+    document.getElementById('fFlat').textContent  = tf(fFlatN)+' tf';
+    document.getElementById('fRake').textContent  = tf(fRakeN)+' tf';
+    document.getElementById('fRatio').textContent = '1/'+Math.round(fFlatN/fRakeN);
+    valEl.textContent = deg.toFixed(1)+'°';
+  }
+
+  range.addEventListener('input', ()=>render(range.value/10));
+  render(range.value/10);
+})();
+
+/* ============================================================
+   4) スリッター 3D モデル(Three.js)
+   ============================================================ */
+(function(){
+  const canvas = document.getElementById('three-canvas');
+  const wrap = document.getElementById('three-wrap');
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x10151F);
+  scene.fog = new THREE.Fog(0x10151F, 9, 18);
+
+  const camera = new THREE.PerspectiveCamera(42, 2, 0.1, 100);
+
+  // lights
+  scene.add(new THREE.AmbientLight(0x8899bb, 0.55));
+  const key = new THREE.DirectionalLight(0xffffff, 0.9); key.position.set(4,6,5); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xf08a3c, 0.35); rim.position.set(-5,2,-4); scene.add(rim);
+  const fillL = new THREE.PointLight(0x5ca8d8, 0.4, 30); fillL.position.set(0,-4,6); scene.add(fillL);
+
+  // materials
+  const mKnife  = new THREE.MeshStandardMaterial({color:0xd8dee8, metalness:0.85, roughness:0.28});
+  const mSpacer = new THREE.MeshStandardMaterial({color:0x4a5568, metalness:0.6, roughness:0.5});
+  const mArbor  = new THREE.MeshStandardMaterial({color:0x6b7686, metalness:0.7, roughness:0.45});
+  const mRubber = new THREE.MeshStandardMaterial({color:0xc2552a, metalness:0.05, roughness:0.9});
+  const mStrip  = new THREE.MeshStandardMaterial({color:0x7e93ad, metalness:0.55, roughness:0.4});
+  const mEdge   = new THREE.MeshStandardMaterial({color:0xf08a3c, emissive:0x80370a, metalness:0.3, roughness:0.5});
+
+  const R=1.15, KT=0.10;        // knife radius / thickness
+  const stripT=0.06, lap=0.06;  // strip thickness, vertical lap
+  const yTop =  R - lap + stripT/2;   // top arbor center
+  const yBot = -R + lap - stripT/2;   // bottom arbor center
+
+  function disc(r, t, mat){
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, t, 56), mat);
+    m.rotation.z = Math.PI/2; // axis along X
+    return m;
+  }
+
+  const topGroup = new THREE.Group(), botGroup = new THREE.Group();
+  topGroup.position.y = yTop; botGroup.position.y = yBot;
+  scene.add(topGroup, botGroup);
+
+  // arbors
+  const topArbor = disc(0.30, 4.6, mArbor); topGroup.add(topArbor);
+  const botArbor = disc(0.30, 4.6, mArbor); botGroup.add(botArbor);
+
+  // knife x positions (cut lines)
+  const cuts = [-1.05, -0.15, 0.75];
+  const clrX = 0.012;
+  cuts.forEach(x=>{
+    const kT = disc(R, KT, mKnife); kT.position.x = x - KT/2 - clrX/2; topGroup.add(kT);
+    const kB = disc(R, KT, mKnife); kB.position.x = x + KT/2 + clrX/2; botGroup.add(kB);
+    // spacer rings next to knives
+    const sT = disc(0.62, 0.30, mSpacer); sT.position.x = x + 0.32; topGroup.add(sT);
+    // rubber stripper rings on bottom arbor between knives
+    const rb = disc(R-0.07, 0.34, mRubber); rb.position.x = x - 0.38; botGroup.add(rb);
+  });
+  // extra spacers for balance
+  [-1.7, 1.45].forEach(x=>{
+    const s1 = disc(0.62,0.34,mSpacer); s1.position.x=x; topGroup.add(s1);
+    const s2 = disc(0.62,0.34,mSpacer); s2.position.x=x; botGroup.add(s2);
+  });
+  // rotation markers (small bolt heads) so spin is visible
+  cuts.forEach(x=>{
+    const b1 = new THREE.Mesh(new THREE.SphereGeometry(0.035,12,12), mEdge);
+    b1.position.set(x - KT/2 - clrX/2, 0.8, 0.55); topGroup.add(b1);
+    const b2 = new THREE.Mesh(new THREE.SphereGeometry(0.035,12,12), mEdge);
+    b2.position.set(x + KT/2 + clrX/2, -0.8, -0.55); botGroup.add(b2);
+  });
+
+  // strip: continuous up to the knife contact, separating only after the cut
+  const stripW = 3.4, half = stripW/2, cx = -0.15;
+  const up = new THREE.Mesh(new THREE.BoxGeometry(stripW, stripT, 3.4), mStrip);
+  up.position.set(cx, 0, 1.7); scene.add(up);
+  // downstream strands: pivot exactly at the knife plane (z=0), fanning out slightly
+  const xs = [cx-half, ...cuts, cx+half];
+  const nStr = xs.length-1;
+  for(let i=0;i<nStr;i++){
+    const w = xs[i+1]-xs[i]-0.006;          // hairline gap at the cut itself
+    const geo = new THREE.BoxGeometry(w, stripT, 3.4);
+    geo.translate(0, 0, -1.7);              // pivot at the cut point
+    const s = new THREE.Mesh(geo, mStrip.clone());
+    s.position.set((xs[i]+xs[i+1])/2, 0, 0);
+    s.rotation.y = -(i-(nStr-1)/2)*0.014;   // gap grows with distance downstream
+    scene.add(s);
+  }
+  // cut-line glow at knife plane
+  cuts.forEach(x=>{
+    const g = new THREE.Mesh(new THREE.BoxGeometry(0.012, stripT*1.4, 0.5), mEdge);
+    g.position.set(x, 0, -0.28); scene.add(g);
+  });
+
+  // feed direction arrow (simple)
+  const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.3, 12), mEdge);
+  arrow.rotation.x = Math.PI; arrow.position.set(-2.2, 0.02, -0.6); scene.add(arrow);
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,1.0,8), mEdge);
+  shaft.rotation.x = Math.PI/2; shaft.position.set(-2.2, 0.02, 0.0); scene.add(shaft);
+
+  // camera orbit state
+  let az = 0.85, el = 0.42, dist = 6.4, auto = true;
+  function applyCam(){
+    camera.position.set(
+      dist*Math.cos(el)*Math.sin(az),
+      dist*Math.sin(el),
+      dist*Math.cos(el)*Math.cos(az)
+    );
+    camera.lookAt(0,0,0);
+  }
+
+  // drag / touch orbit
+  let dragging=false, px=0, py=0;
+  const hint = document.getElementById('three-hint');
+  function down(x,y){ dragging=true; px=x; py=y; auto=false; canvas.style.cursor='grabbing';
+    hint.textContent='drag / swipe で回転'; }
+  function move(x,y){ if(!dragging) return;
+    az -= (x-px)*0.008; el += (y-py)*0.006;
+    el = Math.max(-1.2, Math.min(1.3, el)); px=x; py=y; }
+  function upf(){ dragging=false; canvas.style.cursor='grab'; }
+  canvas.addEventListener('mousedown', e=>down(e.clientX,e.clientY));
+  window.addEventListener('mousemove', e=>move(e.clientX,e.clientY));
+  window.addEventListener('mouseup', upf);
+  canvas.addEventListener('touchstart', e=>{ if(e.touches.length===1){down(e.touches[0].clientX,e.touches[0].clientY); e.preventDefault();} },{passive:false});
+  canvas.addEventListener('touchmove', e=>{ if(e.touches.length===1){move(e.touches[0].clientX,e.touches[0].clientY); e.preventDefault();} },{passive:false});
+  canvas.addEventListener('touchend', upf);
+
+  function resize(){
+    const w = wrap.clientWidth, h = canvas.clientHeight || 380;
+    renderer.setSize(w, h, false);
+    camera.aspect = w/h; camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let last=0;
+  function loop(t){
+    const dt = Math.min(0.05,(t-last)/1000); last=t;
+    if(!reduced){
+      topGroup.rotation.x += 0.9*dt;   // counter-rotating
+      botGroup.rotation.x -= 0.9*dt;
+      if(auto) az += 0.10*dt;
+    }
+    applyCam();
+    renderer.render(scene, camera);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
