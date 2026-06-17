@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>こんなところに新興刃物 ― わたしたちの刃物が活躍する場所</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#22303C; --ink2:#4A5A68; --line:#D5DDE4; --bg:#F4F6F8; --card:#FFFFFF;
+  --navy:#39506A; --navy2:#48637F; --accent:#D95B14; --accent2:#FF7A30;
+  --green:#4E8A5E; --chipbg:#EEF2F5;
+  --serif:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --sans:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);color:var(--ink);background:var(--bg);line-height:1.85;
+  -webkit-font-smoothing:antialiased;font-size:15.5px}
+img,svg{max-width:100%}
+.wrap{max-width:880px;margin:0 auto;padding:0 18px}
+
+/* ---------- ローディング ---------- */
+#loader{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;
+  flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  transition:opacity .4s ease}
+#loader.done{opacity:0;pointer-events:none}
+#loader .ring{width:34px;height:34px;border:3px solid var(--line);
+  border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite}
+#loader p{color:var(--ink2);font-size:13px;letter-spacing:.12em}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- ヒーロー ---------- */
+header.hero{background:linear-gradient(160deg,#2C3E50 0%,#39506A 60%,#46627E 100%);
+  color:#F2F5F8;padding:58px 0 50px;position:relative;overflow:hidden}
+header.hero::after{content:"";position:absolute;right:-70px;bottom:-110px;width:340px;height:340px;
+  background:radial-gradient(circle,rgba(255,122,48,.22),transparent 65%)}
+.hero .eyebrow{font-size:12.5px;letter-spacing:.3em;color:#AFC2D2;margin-bottom:14px}
+.hero h1{font-family:var(--serif);font-weight:700;font-size:clamp(26px,5.4vw,40px);
+  letter-spacing:.06em;line-height:1.45;margin-bottom:18px}
+.hero h1 .em{color:var(--accent2)}
+.hero p.lead{max-width:620px;font-size:14.5px;color:#D8E1E9}
+.hero .badge{display:inline-block;margin-top:22px;border:1px solid rgba(255,255,255,.35);
+  border-radius:999px;padding:5px 16px;font-size:12px;letter-spacing:.14em;color:#CFDAE4}
+
+/* ---------- 共通セクション ---------- */
+section{padding:52px 0}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+.sec-no{font-family:var(--serif);font-size:30px;color:var(--accent);font-weight:700;line-height:1}
+.sec-head h2{font-family:var(--serif);font-size:clamp(20px,3.6vw,26px);letter-spacing:.05em;font-weight:700}
+.sec-sub{color:var(--ink2);font-size:13px;margin-bottom:18px;letter-spacing:.06em}
+.figure{background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:10px 10px 4px;box-shadow:0 4px 18px rgba(34,48,60,.06);position:relative}
+.figure .hint{position:absolute;top:12px;right:16px;font-size:11px;color:#8FA0AE;
+  background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.scene-svg{display:block;width:100%;height:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card h3{font-size:12px;color:var(--accent);letter-spacing:.16em;margin-bottom:6px;font-weight:700}
+.card p{font-size:13.5px;line-height:1.8}
+.becomes{margin-top:14px;background:#FDF4ED;border:1px solid #F2D8C4;border-radius:12px;padding:14px 18px}
+.becomes h3{font-size:12.5px;color:var(--accent);letter-spacing:.14em;margin-bottom:8px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#fff;border:1px solid #EAD2BE;border-radius:999px;padding:4px 13px;font-size:13px}
+details.more{margin-top:14px;font-size:13px;color:var(--ink2)}
+details.more summary{cursor:pointer;color:var(--navy);font-size:12.5px;letter-spacing:.06em}
+details.more summary:hover{text-decoration:underline}
+details.more .inner{margin-top:8px;background:var(--chipbg);border-radius:10px;padding:12px 16px;line-height:1.9}
+.lead-text{max-width:760px;margin-bottom:18px}
+.divider{border:none;border-top:1px solid var(--line)}
+
+/* ---------- 俯瞰フロー ---------- */
+#overview{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#overview h2{font-family:var(--serif);font-size:clamp(19px,3.4vw,24px);margin-bottom:6px}
+#overview .note{font-size:13px;color:var(--ink2);margin-bottom:20px}
+.flowband{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding:6px 2px 16px;
+  -webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.fcard{flex:0 0 150px;background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:10px 8px 12px;text-align:center;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
+.fcard:hover,.fcard:focus-visible{transform:translateY(-3px);box-shadow:0 8px 20px rgba(34,48,60,.12);border-color:var(--navy2)}
+.fcard .glyph{width:108px;height:auto;margin:0 auto}
+.fcard .no{font-family:var(--serif);color:var(--accent);font-size:15px;font-weight:700}
+.fcard .nm{font-size:12.5px;font-weight:700;line-height:1.5;margin-top:2px}
+.fcard .ds{font-size:11px;color:var(--ink2);line-height:1.55;margin-top:3px}
+.farrow{flex:0 0 26px;display:flex;align-items:center;justify-content:center;color:#9FB0BE;font-size:17px}
+
+/* ---------- ラベル・アニメ(SVG) ---------- */
+.lab path{stroke:#5A6B7C;stroke-width:1}
+.lab circle{fill:#5A6B7C}
+.lab text{font-family:var(--sans);font-size:12.5px;fill:#33414E;paint-order:stroke;
+  stroke:rgba(244,246,248,.9);stroke-width:3px;stroke-linejoin:round}
+.flow{stroke:#FFD9BF;stroke-width:3;stroke-dasharray:12 9;animation:flowmove 1.6s linear infinite}
+.figure .flow{stroke:#FFE4D1}
+@keyframes flowmove{to{stroke-dashoffset:-21}}
+.anim-shear{animation:shear 3.6s cubic-bezier(.5,0,.5,1) infinite}
+@keyframes shear{0%,38%{transform:translateY(0)}50%,60%{transform:translateY(var(--drop,30px))}74%,100%{transform:translateY(0)}}
+.sparks circle{fill:#FFB347;opacity:0;animation:spark 3.6s linear infinite}
+.sparks circle:nth-child(2){fill:#FF8A3C}
+@keyframes spark{0%,48%{opacity:0}52%,58%{opacity:.95}64%,100%{opacity:0}}
+.anim-drop{animation:bob 3s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.hit{cursor:pointer;outline:none}
+.hit:hover,.hit:focus-visible{filter:brightness(1.07) drop-shadow(0 0 4px rgba(217,91,20,.45))}
+@media (prefers-reduced-motion: reduce){
+  .anim-shear,.flow,.sparks circle,.anim-drop,#loader .ring{animation:none}
+  .sparks{display:none}
+  html{scroll-behavior:auto}
+}
+
+/* ---------- ツールチップ ---------- */
+#tip{position:fixed;z-index:60;max-width:300px;background:#28333E;color:#F3F6F9;
+  border-radius:10px;padding:12px 15px;font-size:13px;line-height:1.75;
+  box-shadow:0 10px 28px rgba(0,0,0,.3);pointer-events:none;opacity:0;
+  transition:opacity .12s ease;transform:translateY(4px)}
+#tip.show{opacity:1;transform:none}
+#tip .t-name{font-weight:700;color:#FFC79B;margin-bottom:3px;font-size:13.5px}
+#tip .t-cut{margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.18);
+  font-size:12.5px;color:#CFDAE4}
+#tip .t-cut b{color:#FFC79B;font-weight:700}
+
+/* ---------- まとめ・フッター ---------- */
+#outro{background:linear-gradient(160deg,#2C3E50,#39506A);color:#EDF2F6;text-align:center;padding:64px 0}
+#outro h2{font-family:var(--serif);font-size:clamp(20px,4vw,28px);line-height:1.9;letter-spacing:.06em;margin-bottom:20px}
+#outro p{max-width:640px;margin:0 auto;font-size:14.5px;color:#D5DFE8}
+#outro .em{color:var(--accent2)}
+footer{padding:22px 0;text-align:center;font-size:12px;color:#8FA0AE}
+
+/* ---------- noscript ---------- */
+.ns-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:14px;background:#fff}
+.ns-table th,.ns-table td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.ns-table th{background:var(--chipbg)}
+
+@media (max-width:560px){
+  section{padding:40px 0}
+  .fcard{flex-basis:128px}
+  .lab text{font-size:14px}
+}
+</style>
+</head>
+<body>
+
+<div id="loader" aria-hidden="true"><div class="ring"></div><p>図解を準備しています…</p></div>
+
+<noscript>
+  <div class="wrap" style="padding:28px 18px">
+    <h1 style="font-family:var(--serif)">こんなところに新興刃物</h1>
+    <p>このページの図解表示には JavaScript が必要です。概要は以下の表をご覧ください。</p>
+    <table class="ns-table">
+      <tr><th>工程</th><th>SHKの刃物</th><th>何を切る？</th><th>最終的に何になる？</th></tr>
+      <tr><td>1. 分塊工程</td><td>分塊剪断刃</td><td>約1000℃の鉄のかたまりの端・長さ調整</td><td>すべての鉄製品のもと</td></tr>
+      <tr><td>2. 熱延工程</td><td>フライングクロップシャー用ナイフ</td><td>流れたままの鋼帯の先端・尾端</td><td>自動車ボディ・家電など</td></tr>
+      <tr><td>3. 厚板工程</td><td>ディバイディングシャー用ナイフ</td><td>厚さ最大40mmの鋼板を寸法どおりに</td><td>船・橋・建設機械</td></tr>
+      <tr><td>4. 酸洗・冷延工程</td><td>サイドトリーマーナイフ</td><td>鋼板の両はしを連続で切りそろえ</td><td>自動車外板・冷蔵庫・飲料缶</td></tr>
+      <tr><td>5. 棒鋼・形鋼工程</td><td>コールドシャー／オンラインブレード</td><td>棒鋼・H形鋼を決まった長さに</td><td>ビルの骨組み・鉄筋</td></tr>
+      <tr><td>6. 二次加工</td><td>シャーブレード／スリッターナイフ</td><td>鋼板を所定サイズ・細幅に切断</td><td>部品・建材・金具</td></tr>
+      <tr><td>7. リサイクル</td><td>破砕刃</td><td>金属くず・廃プラ・古タイヤ</td><td>ふたたび資源へ</td></tr>
+    </table>
+  </div>
+</noscript>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">SHINKO HAMONO ― 社員教育コンテンツ</p>
+    <h1>こんなところに<span class="em">新興刃物</span></h1>
+    <p class="lead">わたしたちのつくる刃物は、機械の中に組み込まれて働くため、ふだんは目に見えません。
+    けれど、自動車も、ビルも、家電も、船も――そのもとになる鉄の多くが、SHKの刃物で切られています。
+    鉄が生まれてから製品になるまでの旅を、上流から下流へたどってみましょう。</p>
+    <span class="badge">創業1954年 ― 約70年、鉄を切り続けてきた会社</span>
+  </div>
+</header>
+
+<section id="overview">
+  <div class="wrap">
+    <h2>鉄の旅と、7つの「切る」現場</h2>
+    <p class="note">カードをクリック（タップ）すると、その工程の解説へ移動します。図の中の機械や鋼材に触れると説明が出ます。</p>
+    <div class="flowband" id="flowband"></div>
+  </div>
+</section>
+
+<main id="main"></main>
+
+<section id="outro">
+  <div class="wrap">
+    <h2>目立たないけれど、<br>社会のものづくりは<span class="em">「切ること」</span>から始まる。</h2>
+    <p>今日あなたが磨いた刃、検査した刃、出荷した刃は、どこかの製鉄所や工場で、
+    休みなく鉄を切り続けます。その先にあるのは、誰かの乗る車、誰かの住む家、誰かの暮らし。
+    わたしたちの仕事は、見えないところで社会を支えています。</p>
+  </div>
+</section>
+
+<footer>新興刃物株式会社 ― 社内教育用資料（社外秘） / この図解は理解のための模式図です</footer>
+
+<div id="tip" role="tooltip" aria-hidden="true"></div>
+
+<script>
+/* ===== SHK 教材: アイソメトリック図ヘルパー & シーン定義 =====
+   座標系: x=右奥→右手前ではなく…  画面投影:
+     sx = ox + (x - y) * s
+     sy = oy + ((x + y) * 0.5 - z) * s
+   x+ は画面右下方向, y+ は画面左下方向, z+ は上方向。
+   各シーンは「奥→手前」の順で明示的に描画順を管理する。 */
+
+function shade(hex, f) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = Math.min(255, Math.round(((n >> 16) & 255) * f));
+  const g = Math.min(255, Math.round(((n >> 8) & 255) * f));
+  const b = Math.min(255, Math.round((n & 255) * f));
+  return `rgb(${r},${g},${b})`;
+}
+function px(o, x, y, z) { return [o.ox + (x - y) * o.s, o.oy + ((x + y) * 0.5 - z) * o.s]; }
+function ptsStr(o, pts) { return pts.map(p => px(o, p[0], p[1], p[2]).map(v => v.toFixed(1)).join(',')).join(' '); }
+function poly(o, pts, fill, extra) {
+  return `<polygon points="${ptsStr(o, pts)}" fill="${fill}" ${extra || ''}/>`;
+}
+const SK = (c) => `stroke="${c}" stroke-width="0.9" stroke-linejoin="round"`;
+
+/* 直方体: 上面・正面(手前左)・右面の3面 */
+function box(o, x, y, z, w, d, h, base, op) {
+  op = op || {};
+  const st = op.nostroke ? '' : SK(shade(base, 0.5));
+  const top = [[x, y, z + h], [x + w, y, z + h], [x + w, y + d, z + h], [x, y + d, z + h]];
+  const front = [[x, y + d, z], [x + w, y + d, z], [x + w, y + d, z + h], [x, y + d, z + h]];
+  const right = [[x + w, y, z], [x + w, y + d, z], [x + w, y + d, z + h], [x + w, y, z + h]];
+  return poly(o, top, shade(base, op.t || 1.24), st)
+       + poly(o, front, shade(base, op.f || 1.0), st)
+       + poly(o, right, shade(base, op.r || 0.72), st);
+}
+
+/* y軸方向の円柱(ロール等)。近い側=大きいy にキャップ。 */
+function cylY(o, cx, y0, y1, cz, r, base) {
+  const A = Math.PI;
+  const ell = (yy, a0, a1, n) => {
+    const pts = [];
+    for (let i = 0; i <= n; i++) {
+      const t = a0 + (a1 - a0) * i / n;
+      pts.push([cx + r * Math.cos(t), yy, cz + r * Math.sin(t)]);
+    }
+    return pts;
+  };
+  const yF = Math.min(y0, y1), yN = Math.max(y0, y1);
+  // 胴体ハル: 遠キャップ弧(7π/4→11π/4) + 近キャップ弧(3π/4→7π/4)
+  const hull = ell(yF, 7 * A / 4, 11 * A / 4, 14).concat(ell(yN, 3 * A / 4, 7 * A / 4, 14));
+  let s = poly(o, hull, shade(base, 0.92), SK(shade(base, 0.5)));
+  s += poly(o, ell(yN, 0, 2 * A, 26), shade(base, 1.26), SK(shade(base, 0.5)));
+  return s;
+}
+/* x軸方向の円柱。近い側=大きいx にキャップ。 */
+function cylX(o, x0, x1, cy, cz, r, base) {
+  const A = Math.PI;
+  const ell = (xx, a0, a1, n) => {
+    const pts = [];
+    for (let i = 0; i <= n; i++) {
+      const t = a0 + (a1 - a0) * i / n;
+      pts.push([xx, cy - r * Math.cos(t), cz + r * Math.sin(t)]);
+    }
+    return pts;
+  };
+  const xF = Math.min(x0, x1), xN = Math.max(x0, x1);
+  const hull = ell(xF, A / 4, 5 * A / 4, 14).concat(ell(xN, 5 * A / 4, 9 * A / 4, 14));
+  let s = poly(o, hull, shade(base, 0.92), SK(shade(base, 0.5)));
+  s += poly(o, ell(xN, 0, 2 * A, 26), shade(base, 1.26), SK(shade(base, 0.5)));
+  return s;
+}
+/* 垂直円柱(タイヤ等) 画面座標で楕円構成 */
+function cylZ(o, cx, cy, z0, h, r, base) {
+  const [X, Yt] = px(o, cx, cy, z0 + h);
+  const Yb = Yt + h * o.s;
+  const rx = r * Math.SQRT2 * o.s, ry = rx / 2;
+  const st = SK(shade(base, 0.5));
+  return `<path d="M ${X - rx} ${Yt} L ${X - rx} ${Yb} A ${rx} ${ry} 0 0 0 ${X + rx} ${Yb} L ${X + rx} ${Yt} A ${rx} ${ry} 0 0 1 ${X - rx} ${Yt} Z" fill="${shade(base, 0.85)}" ${st}/>`
+       + `<ellipse cx="${X}" cy="${Yt}" rx="${rx}" ry="${ry}" fill="${shade(base, 1.22)}" ${st}/>`;
+}
+/* 床下の柔らかい影/光 */
+function glow(o, x, y, z, rx, color, opac) {
+  const [X, Y] = px(o, x, y, z);
+  return `<ellipse cx="${X}" cy="${Y}" rx="${rx}" ry="${rx * 0.45}" fill="${color}" opacity="${opac}"/>`;
+}
+/* 引出線ラベル */
+function lbl(o, p, dx, dy, text) {
+  const [X, Y] = px(o, p[0], p[1], p[2]);
+  const ex = X + dx, ey = Y + dy;
+  const ha = dx >= 0 ? 1 : -1;
+  return `<g class="lab"><path d="M ${X} ${Y} L ${ex} ${ey} h ${10 * ha}" fill="none"/>`
+       + `<circle cx="${X}" cy="${Y}" r="2.4"/>`
+       + `<text x="${ex + 14 * ha}" y="${ey + 4}" text-anchor="${ha > 0 ? 'start' : 'end'}">${text}</text></g>`;
+}
+/* 流れを示す破線(アニメ用 class=flow) */
+function flowLine(o, pts, cls) {
+  return `<polyline class="${cls || 'flow'}" points="${ptsStr(o, pts)}" fill="none"/>`;
+}
+function hit(name, role, cut, inner) {
+  return `<g class="hit" tabindex="0" data-name="${name}" data-role="${role}" data-cut="${cut || ''}">${inner}</g>`;
+}
+
+/* ===== 共通マテリアル ===== */
+const M = {
+  FLOOR: '#E3E9EE', TABLE: '#5E7488', FRAME: '#48637F', FRAME2: '#39506A',
+  BLADE: '#C8D1D9', HOT: '#FF7A30', HOTD: '#D95B14', STEEL: '#98A5B2',
+  COLD: '#AEB9C4', SCRAP: '#7C8B99', DARK: '#2A343E', GREEN: '#4E8A5E'
+};
+
+/* ガロチン(上下せん断)フレーム共通部品 */
+function guill(o, gx, yB, yF, z0, H, blade, parts) {
+  // parts.back / parts.blade / parts.front / parts.beam に分けて返す
+  const colW = 30;
+  return {
+    back: box(o, gx, yB, z0, colW, 28, H, M.FRAME),
+    blade:
+      `<g class="anim-shear" style="--drop:${blade.drop * o.s}px">`
+      + box(o, gx + 5, blade.y - 4, blade.zBot + blade.h, 20, blade.d + 8, 16, M.FRAME2)
+      + box(o, gx + 9, blade.y, blade.zBot, 12, blade.d, blade.h, M.BLADE)
+      + `</g>`,
+    front: box(o, gx, yF, z0, colW, 28, H, M.FRAME),
+    beam: box(o, gx - 7, yB - 4, z0 + H, colW + 14, (yF + 28 + 4) - (yB - 4), 24, M.FRAME, { t: 1.32 })
+  };
+}
+
+function svgOpen(id, w, h) {
+  return `<svg id="${id}" class="scene-svg" viewBox="0 0 ${w} ${h}" role="img" preserveAspectRatio="xMidYMid meet">`;
+}
+
+/* ============ 各シーン ============ */
+
+function scene1() { // 分塊剪断
+  const o = { ox: 250, oy: 168, s: 1.05 };
+  let s = svgOpen('sv1', 780, 430);
+  s += box(o, -10, -4, 0, 420, 198, 8, M.FLOOR, { nostroke: true, t: 1.0, f: 0.93, r: 0.86 });
+  s += glow(o, 110, 100, 9, 120, '#FF8A3C', 0.18);
+  const g = guill(o, 200, 24, 142, 8, 152, { y: 66, d: 70, zBot: 96, h: 30, drop: 32 });
+  s += g.back;
+  // ローラーテーブル
+  s += hit('ローラーテーブル', '鉄のかたまりを機械の中へ送りこむ「ベルトコンベア」の役目。', '',
+    box(o, 8, 60, 8, 390, 80, 24, M.TABLE)
+    + [0, 1, 2, 3, 4, 5].map(i => box(o, 22 + i * 62, 63, 32, 10, 74, 4, '#42566B')).join(''));
+  // 加熱スラブ
+  s += hit('加熱された鉄のかたまり', '製鉄所で生まれたばかりの鉄。約1000℃でオレンジ色に光っています。', 'このあと、すべての鉄製品のもとになります。',
+    box(o, 26, 70, 32, 138, 56, 24, M.HOT, { t: 1.35 }));
+  // 切断済みピース
+  s += box(o, 252, 70, 32, 64, 56, 24, M.HOTD, { t: 1.3 });
+  s += box(o, 332, 70, 32, 56, 56, 24, M.HOTD, { t: 1.3 });
+  // 刃(アニメ)
+  s += hit('分塊剪断刃（ぶんかいせんだんば）', '上から下りてきて、はさみのように鉄を切り分けるSHKの刃物。', '約1000℃の鉄のかたまりの端(はし)や、長さの調整。',
+    g.blade);
+  s += `<g class="sparks">${[[206, 100, 66], [214, 112, 66], [210, 124, 66]].map(p => { const [X, Y] = px(o, p[0], p[1], p[2]); return `<circle cx="${X}" cy="${Y}" r="3"/>`; }).join('')}</g>`;
+  s += g.front + g.beam;
+  s += lbl(o, [215, 70, 130], 150, -56, '分塊剪断刃（上下に動いて切る）');
+  s += lbl(o, [90, 70, 56], -40, -68, '約1000℃の鉄のかたまり');
+  s += lbl(o, [360, 98, 56], 36, -40, '切り分けられた鉄');
+  return s + '</svg>';
+}
+
+function scene2() { // フライングクロップシャー
+  const o = { ox: 252, oy: 170, s: 1.05 };
+  let s = svgOpen('sv2', 780, 430);
+  s += box(o, -10, -4, 0, 430, 198, 8, M.FLOOR, { nostroke: true, t: 1.0, f: 0.93, r: 0.86 });
+  // 入側・出側スタンド(鋼帯の下、先に描く)
+  s += box(o, 36, 96, 8, 24, 28, 30, M.TABLE) + box(o, 124, 96, 8, 24, 28, 30, M.TABLE);
+  s += box(o, 300, 94, 8, 24, 26, 30, M.TABLE) + box(o, 364, 94, 8, 24, 26, 30, M.TABLE);
+  // ハウジング(奥)
+  s += hit('フライングクロップシャー', '回転する2本のドラムに刃が付いた機械。流れてくる鋼帯を、止めずにそのまま切ります。', '',
+    box(o, 196, 56, 8, 56, 26, 122, M.FRAME));
+  // 下ドラム
+  s += cylY(o, 224, 86, 148, 24, 16, M.FRAME2);
+  s += glow(o, 110, 112, 49, 110, '#FF8A3C', 0.16);
+  // 鋼帯(入側・出側)
+  s += hit('真っ赤な鋼帯（こうたい）', '薄く長くのばされた帯状の鉄。約1000℃のまま、毎秒数mのスピードで流れています。', '自動車のボディや家電の外板などになります。',
+    box(o, -4, 90, 40, 198, 44, 7, M.HOT, { t: 1.35 })
+    + box(o, 248, 90, 40, 172, 44, 7, M.HOT, { t: 1.35 }));
+  // ドラムの間の刃 + 上ドラム
+  s += hit('クロップシャー用ナイフ', 'ドラムに取り付けられたSHKの刃物。ドラムが1回転するたびに、鋼帯とすれちがいざまに切ります。', '走行中の鋼帯の先端・尾端。',
+    box(o, 212, 88, 48, 22, 56, 5, M.BLADE)
+    + cylY(o, 224, 86, 148, 66, 16, M.FRAME2));
+  s += `<g class="sparks">${[[218, 118, 50], [228, 128, 50], [212, 132, 50]].map(p => { const [X, Y] = px(o, p[0], p[1], p[2]); return `<circle cx="${X}" cy="${Y}" r="3"/>`; }).join('')}</g>`;
+  // ハウジング(手前)
+  s += box(o, 196, 150, 8, 56, 26, 122, M.FRAME);
+  // クロップ回収箱(手前右)
+  s += hit('クロップ（切れ端）入れ', '切り落とされた先端・尾端は下に落ちて回収。もう一度とかして、新しい鉄に戻ります。', '',
+    box(o, 272, 148, 8, 46, 30, 20, M.FRAME2)
+    + box(o, 280, 154, 28, 16, 14, 6, M.HOTD, { t: 1.3 })
+    + box(o, 298, 160, 28, 13, 12, 6, M.HOTD, { t: 1.3 }));
+  // 流れ線
+  s += flowLine(o, [[2, 112, 49], [194, 112, 49]], 'flow');
+  s += flowLine(o, [[252, 112, 49], [414, 112, 49]], 'flow');
+  s += lbl(o, [224, 88, 84], 120, -62, '回転ドラム＋ナイフ');
+  s += lbl(o, [110, 90, 47], -20, -70, '流れたままの鋼帯（約1000℃）');
+  s += lbl(o, [316, 168, 26], 70, 4, '切れ端は回収して鉄にもどす');
+  return s + '</svg>';
+}
+
+function scene3() { // ディバイディングシャー(厚板)
+  const o = { ox: 250, oy: 168, s: 1.05 };
+  let s = svgOpen('sv3', 780, 430);
+  s += box(o, -10, -4, 0, 420, 198, 8, M.FLOOR, { nostroke: true, t: 1.0, f: 0.93, r: 0.86 });
+  const g = guill(o, 200, 24, 142, 8, 146, { y: 64, d: 74, zBot: 92, h: 28, drop: 40 });
+  s += g.back;
+  s += hit('搬送(はんそう)テーブル', '重い厚板をすべらせて運ぶ台。', '',
+    box(o, 8, 58, 8, 392, 84, 24, M.TABLE));
+  s += hit('厚板（あついた）', '厚さは最大40mm。1円玉を約26枚積み重ねたぶんの厚みがある鋼板です。', '船や橋、建設機械のボディになります。',
+    box(o, 22, 68, 32, 150, 64, 10, M.STEEL));
+  s += box(o, 250, 68, 32, 70, 64, 10, M.STEEL);
+  s += box(o, 334, 68, 32, 54, 64, 10, M.STEEL);
+  // 積み上げた厚板
+  s += box(o, 284, 96, 8, 70, 40, 8, M.STEEL);
+  s += box(o, 288, 98, 16, 64, 36, 8, M.STEEL, { t: 1.3 });
+  s += hit('ディバイディングシャー用ナイフ', '「ディバイド＝分ける」。分厚い鋼板を、注文どおりの寸法に切り分けるSHKの刃物。', '厚さ最大40mmの鋼板。',
+    g.blade);
+  s += g.front + g.beam;
+  s += lbl(o, [215, 68, 126], 148, -54, 'ディバイディングシャー');
+  s += lbl(o, [90, 68, 42], -46, -62, '厚さ最大40mmの鋼板');
+  s += lbl(o, [318, 116, 24], 70, 6, '寸法どおりに切り分け');
+  return s + '</svg>';
+}
+
+function scene4() { // サイドトリーマー
+  const o = { ox: 268, oy: 168, s: 1.0 };
+  let s = svgOpen('sv4', 780, 430);
+  s += box(o, -10, -4, 0, 440, 206, 8, M.FLOOR, { nostroke: true, t: 1.0, f: 0.93, r: 0.86 });
+  // 奥ハウジング
+  s += hit('サイドトリーマー', '流れる鋼板の左右の「はし」を、円形のナイフで連続して切りそろえる装置。', '',
+    box(o, 176, 38, 8, 86, 26, 92, M.FRAME));
+  // 奥側 下ディスク(ほぼ隠れる)
+  s += cylY(o, 218, 70, 80, 26, 20, M.FRAME2);
+  // 鋼板(入側: 広い)
+  s += hit('冷延鋼板（れいえんこうはん）', 'ロールで薄くのばされた、つやのある鋼板。', '自動車の外板、冷蔵庫や洗濯機、飲料缶などになります。',
+    box(o, -6, 68, 40, 200, 104, 6, M.COLD, { t: 1.3 })
+    + box(o, 240, 80, 40, 186, 80, 6, M.COLD, { t: 1.3 }));
+  // 奥側 上ディスク
+  s += hit('サイドトリーマーナイフ（奥側）', '上下1組の円形ナイフ。回転しながら、はしを切り続けます。', '鋼板の奥側のはし。',
+    cylY(o, 218, 62, 72, 58, 20, M.BLADE));
+  // 手前側 下ディスク
+  s += cylY(o, 218, 168, 178, 26, 20, M.FRAME2);
+  // 手前側 上ディスク
+  s += hit('サイドトリーマーナイフ（手前側）', '上下1組の円形ナイフ。パンの耳を切るように、はしを切りそろえます。', '鋼板の手前側のはし。',
+    cylY(o, 218, 160, 170, 58, 20, M.BLADE));
+  // 耳(トリム屑)
+  s += hit('切り落とされた「耳（みみ）」', '切りそろえで出た細いはし。集めて、もう一度鉄の原料に戻します。', '',
+    box(o, 246, 178, 10, 70, 9, 4, M.SCRAP));
+  // 手前ペデスタル
+  s += box(o, 182, 184, 8, 74, 20, 26, M.FRAME);
+  s += flowLine(o, [[0, 120, 47], [170, 120, 47]], 'flow');
+  s += flowLine(o, [[246, 120, 47], [420, 120, 47]], 'flow');
+  s += lbl(o, [218, 62, 76], 132, -58, '円形ナイフ（上下1組×左右）');
+  s += lbl(o, [60, 68, 44], -40, -58, '幅をそろえる前の鋼板');
+  s += lbl(o, [310, 182, 14], 70, 8, '切り落とした「耳」');
+  return s + '</svg>';
+}
+
+function scene5() { // コールドシャー(棒鋼・形鋼)
+  const o = { ox: 250, oy: 168, s: 1.0 };
+  let s = svgOpen('sv5', 780, 430);
+  s += box(o, -10, -4, 0, 430, 204, 8, M.FLOOR, { nostroke: true, t: 1.0, f: 0.93, r: 0.86 });
+  const hbeam = (x, L) =>
+    box(o, x, 84, 34, L, 26, 5, M.STEEL)
+    + box(o, x, 94, 39, L, 6, 14, M.STEEL, { t: 1.1 })
+    + box(o, x, 84, 53, L, 26, 5, M.STEEL);
+  const g = guill(o, 204, 26, 140, 8, 140, { y: 66, d: 70, zBot: 88, h: 26, drop: 30 });
+  s += g.back;
+  s += box(o, 8, 62, 8, 396, 70, 26, M.TABLE);
+  s += hit('H形鋼（エイチかたこう）', '断面がアルファベットの「H」の形をした鋼材。', 'ビルや工場の骨組み、橋などになります。',
+    hbeam(16, 156));
+  s += hbeam(254, 70) + hbeam(338, 54);
+  s += hit('コールドシャー用ブレード', '「コールド＝冷えた」。冷えてかたくなった鋼材を、運びやすい決まった長さ（定尺）に切ります。', 'H形鋼・棒鋼など。',
+    g.blade);
+  s += g.front + g.beam;
+  // 手前の丸棒の山
+  s += hit('棒鋼（ぼうこう）', '丸い棒状の鋼材。コンクリートの中に入る鉄筋などになります。', '',
+    cylX(o, 266, 372, 134, 17, 9, M.STEEL)
+    + cylX(o, 266, 372, 154, 17, 9, M.STEEL)
+    + cylX(o, 266, 372, 144, 31, 9, M.STEEL));
+  s += lbl(o, [218, 66, 118], 146, -56, 'コールドシャー');
+  s += lbl(o, [80, 84, 60], -40, -62, 'H形鋼（ビルの骨組みに）');
+  s += lbl(o, [320, 134, 38], 64, -14, '切りそろえた棒鋼');
+  return s + '</svg>';
+}
+
+function scene6a() { // シャーブレード
+  const o = { ox: 250, oy: 162, s: 1.0 };
+  let s = svgOpen('sv6a', 780, 400);
+  s += box(o, -10, -4, 0, 430, 200, 8, M.FLOOR, { nostroke: true, t: 1.0, f: 0.93, r: 0.86 });
+  const g = guill(o, 208, 18, 150, 8, 132, { y: 58, d: 86, zBot: 84, h: 24, drop: 28 });
+  s += g.back;
+  s += box(o, 8, 50, 8, 400, 100, 24, M.TABLE);
+  s += hit('鋼板（こうはん）', 'コイルからほどいて平らにした、大きな1枚の鋼板。', 'ここで注文どおりのサイズに切られて、部品づくりの工場へ。',
+    box(o, 18, 60, 32, 174, 80, 5, M.COLD, { t: 1.3 }));
+  s += box(o, 258, 60, 32, 64, 80, 5, M.COLD, { t: 1.3 });
+  s += box(o, 336, 60, 32, 56, 80, 5, M.COLD, { t: 1.3 });
+  s += hit('シャーブレード', '板を一気に切り落とす長い刃。長いものは6mを超える「一本もの」で、SHKの技術の見せどころです。', '鋼板を、注文どおりの寸法に。',
+    g.blade);
+  s += g.front + g.beam;
+  s += lbl(o, [222, 60, 106], 142, -52, 'シャーブレード（長さ6m超も）');
+  s += lbl(o, [90, 60, 38], -42, -58, '平らにした鋼板');
+  return s + '</svg>';
+}
+
+function scene6b() { // スリッター
+  const o = { ox: 262, oy: 172, s: 1.0 };
+  let s = svgOpen('sv6b', 780, 420);
+  s += box(o, -10, -4, 0, 440, 204, 8, M.FLOOR, { nostroke: true, t: 1.0, f: 0.93, r: 0.86 });
+  // コイル台 + コイル
+  s += box(o, 16, 74, 8, 88, 72, 14, M.TABLE);
+  s += hit('鋼板コイル', 'トイレットペーパーのように巻かれた鋼板。1巻きで数トンの重さがあります。', '',
+    cylY(o, 60, 72, 148, 60, 44, M.STEEL));
+  // 入側ストリップ
+  s += hit('ほどかれた鋼板', 'コイルからほどかれて、スリッターへ流れていきます。', '',
+    box(o, 98, 86, 40, 138, 68, 5, M.COLD, { t: 1.3 }));
+  // 奥ハウジング
+  s += box(o, 234, 50, 8, 52, 24, 86, M.FRAME);
+  // 下アーバー+ディスク(すき間に見える)
+  s += cylY(o, 260, 80, 162, 28, 8, M.FRAME2);
+  [88, 104, 120, 136].forEach(yy => { s += cylY(o, 260, yy, yy + 6, 28, 17, M.FRAME2); });
+  // 出側: 細い条(すじ)4本
+  s += hit('細長く切り分けられた鋼板（条）', '注文の幅に切りそろえた細長い鋼板。このあと再びコイルに巻き取られます。', '自動車部品や建材、金具などになります。',
+    [86, 104, 122, 140].map((yy, i) => box(o, 282, yy, 40, 116, 14, 5, i % 2 ? '#B7C2CC' : '#A3AFBA', { t: 1.3 })).join(''));
+  // 上アーバー+ディスク
+  s += hit('スリッターナイフ', '何枚も並んだ円形のナイフ。回転しながら、鋼板を細長く切り分けます。', '鋼板を、注文の幅に。',
+    cylY(o, 260, 76, 158, 60, 8, M.FRAME2)
+    + [96, 112, 128, 144].map(yy => cylY(o, 260, yy, yy + 6, 60, 17, M.BLADE)).join(''));
+  // 手前ペデスタル
+  s += box(o, 238, 168, 8, 46, 22, 26, M.FRAME);
+  s += flowLine(o, [[104, 120, 46], [230, 120, 46]], 'flow');
+  s += flowLine(o, [[288, 113, 46], [392, 113, 46]], 'flow');
+  s += lbl(o, [260, 96, 77], 124, -58, 'スリッターナイフ（円形×複数枚）');
+  s += lbl(o, [60, 110, 104], -30, -52, '鋼板コイル');
+  s += lbl(o, [392, 116, 45], 50, -20, '細長く切り分けた鋼板');
+  return s + '</svg>';
+}
+
+function scene7() { // 破砕機
+  const o = { ox: 262, oy: 186, s: 1.0 };
+  let s = svgOpen('sv7', 780, 450);
+  s += box(o, -16, -4, 0, 450, 216, 8, M.FLOOR, { nostroke: true, t: 1.0, f: 0.93, r: 0.86 });
+  // 本体
+  s += hit('破砕機（はさいき）', '上から入れたものを、回転する刃でかみくだく機械。', '',
+    box(o, 116, 56, 8, 184, 124, 64, M.FRAME));
+  // 内部の暗がり
+  s += poly(o, [[132, 72, 72], [284, 72, 72], [284, 164, 72], [132, 164, 72]], M.DARK, '');
+  // 奥壁・左壁
+  s += box(o, 116, 56, 72, 184, 14, 44, M.FRAME, { t: 1.1 });
+  s += box(o, 116, 70, 72, 14, 110, 44, M.FRAME, { t: 1.1 });
+  // シャフト2本+カッター
+  s += hit('破砕刃（はさいば）', '軸にずらりと並んだ厚い刃。2本の軸がたがいちがいに回転して、かたい物をかみくだきます。', '金属くず・廃プラスチック・古タイヤなど。',
+    cylX(o, 138, 282, 100, 92, 9, '#55606B')
+    + [150, 184, 218, 252].map(xx => cylX(o, xx, xx + 11, 100, 92, 21, M.BLADE)).join('')
+    + cylX(o, 138, 282, 134, 92, 9, '#55606B')
+    + [167, 201, 235, 269].map(xx => cylX(o, xx, xx + 11, 134, 92, 21, '#AAB4BD')).join(''));
+  // 右壁・手前低壁
+  s += box(o, 286, 56, 72, 14, 124, 44, M.FRAME, { t: 1.1 });
+  s += box(o, 116, 166, 72, 184, 14, 18, M.FRAME, { t: 1.1 });
+  // 投入物: タイヤと廃プラ
+  s += hit('古タイヤ・廃プラスチック・金属くず', '使い終わった物たち。くだいて小さくすれば、もう一度資源として使えます。', '',
+    `<g class="anim-drop">` + cylZ(o, 192, 104, 146, 15, 19, '#3A434C')
+    + (() => { const [X, Y] = px(o, 192, 104, 161); return `<ellipse cx="${X}" cy="${Y}" rx="${12}" ry="${6}" fill="#6A747E"/>`; })()
+    + box(o, 240, 98, 158, 18, 18, 14, '#5F9FBE')
+    + box(o, 152, 122, 170, 14, 14, 12, '#C9A23F') + `</g>`);
+  // くだかれた破片
+  s += hit('くだかれた破片', '小さくなった金属やゴム。選別されて、新しい製品の原料になります。', '',
+    [[140, 188, '#7C8B99'], [160, 196, '#3A434C'], [182, 190, '#5F9FBE'], [204, 198, '#7C8B99'], [226, 192, '#C9A23F'], [246, 199, '#55606B'], [178, 203, '#7C8B99']]
+      .map(p => box(o, p[0], p[1], 8, 9, 9, 6, p[2])).join(''));
+  s += lbl(o, [196, 100, 113], 150, -64, '破砕刃（2軸がかみ合って回る）');
+  s += lbl(o, [192, 104, 168], -56, -52, '古タイヤ・廃プラなど');
+  s += lbl(o, [250, 200, 16], 76, 0, 'くだいて、ふたたび資源へ');
+  return s + '</svg>';
+}
+
+/* ===== 俯瞰図用ミニグリフ ===== */
+function glyph(type) {
+  const o = { ox: 62, oy: 66, s: 0.62 };
+  let s = `<svg viewBox="0 0 124 104" class="glyph" aria-hidden="true">`;
+  s += box(o, -6, -2, 0, 110, 70, 6, M.FLOOR, { nostroke: true });
+  const miniGuill = (mat, mh) =>
+    box(o, 4, 14, 6, 88, 26, mh || 8, mat)
+    + box(o, 52, 2, 6, 14, 14, 58, M.FRAME)
+    + box(o, 52, 48, 6, 14, 14, 58, M.FRAME)
+    + box(o, 48, 0, 64, 22, 64, 12, M.FRAME)
+    + box(o, 54, 10, 36, 8, 44, 14, M.BLADE);
+  if (type === 1) s += miniGuill(M.HOT, 14);
+  if (type === 2) s += box(o, 0, 22, 22, 100, 22, 5, M.HOT) + cylY(o, 50, 14, 54, 8, 10, M.FRAME2) + cylY(o, 50, 14, 54, 40, 10, M.FRAME2);
+  if (type === 3) s += miniGuill(M.STEEL, 7);
+  if (type === 4) s += box(o, 0, 14, 18, 100, 44, 5, M.COLD) + cylY(o, 50, 8, 16, 32, 13, M.BLADE) + cylY(o, 50, 56, 64, 32, 13, M.BLADE);
+  if (type === 5) s += box(o, 4, 20, 6, 90, 18, 4, M.STEEL) + box(o, 4, 26, 10, 90, 5, 9, M.STEEL) + box(o, 4, 20, 19, 90, 18, 4, M.STEEL) + box(o, 52, 4, 0, 12, 12, 50, M.FRAME) + box(o, 52, 44, 0, 12, 12, 50, M.FRAME) + box(o, 48, 2, 50, 20, 58, 10, M.FRAME);
+  if (type === 6) s += cylY(o, 16, 14, 52, 26, 20, M.STEEL) + box(o, 36, 18, 18, 64, 32, 4, M.COLD) + [20, 32, 44].map(yy => cylY(o, 66, yy, yy + 5, 32, 10, M.BLADE)).join('');
+  if (type === 7) s += box(o, 16, 10, 6, 76, 52, 34, M.FRAME) + cylX(o, 26, 84, 28, 44, 8, M.BLADE) + cylX(o, 26, 84, 46, 44, 8, '#AAB4BD') + cylZ(o, 52, 24, 52, 8, 11, '#3A434C');
+  return s + '</svg>';
+}
+
+
+</script>
+<script>
+(function(){
+'use strict';
+
+/* ---------- セクション定義 ---------- */
+var SECTIONS = [
+ { id:'s1', no:'1', title:'分塊工程', sub:'鉄の旅のいちばん上流', scene: scene1, glyph:1,
+   gname:'分塊剪断刃', gdesc:'生まれたての鉄を切る',
+   lead:'製鉄所で生まれたばかりの鉄は、約1000℃に熱された巨大なかたまり。これをあつかいやすい長さに切りそろえるのが旅の始まりです。真っ赤な鉄のかたまりが、上下に動く刃でつぎつぎ切り分けられていきます。',
+   blade:'分塊剪断刃（ぶんかいせんだんば）', machine:'分塊剪断機（ブルームシャー）',
+   cut:'約1000℃に加熱された鉄のかたまり（スラブなど）の端の切断と、長さの調整。',
+   becomes:['🚗 自動車','🏢 ビル','🚢 船','📺 家電','──このあとのすべての鉄製品のもとに'],
+   more:'高温の鉄を切るため、刃には熱に強い特殊な鋼が使われます。もっと詳しく知りたい人は、先輩や技術部に「分塊剪断刃」について聞いてみてください。' },
+ { id:'s2', no:'2', title:'熱延工程', sub:'走っている鉄を、止めずに切る', scene: scene2, glyph:2,
+   gname:'クロップシャー', gdesc:'走る鋼帯を止めずに切る',
+   lead:'鉄のかたまりはロールで薄くのばされ、長い帯（鋼帯）になります。先端と尾端は形がくずれるので切り落としますが、なんと鋼帯は止まりません。回転するドラムに付いた刃が、流れる鋼帯と「すれちがいざま」に切る――それがフライングクロップシャーです。「フライング＝飛んでいる・動いたまま」という意味です。',
+   blade:'フライングクロップシャー用ナイフ', machine:'フライングクロップシャー（回転ドラム式）',
+   cut:'毎秒数mで流れる約1000℃の鋼帯の、先端・尾端の変形部。',
+   becomes:['🚗 自動車のボディ','📺 家電の外板','🥫 缶詰・飲料缶'],
+   more:'高温・高速という過酷な条件で使われるため、刃の素材と精度がとても重要です。切り落とした端（クロップ）は回収され、もう一度とかして鉄に戻ります。' },
+ { id:'s3', no:'3', title:'厚板工程', sub:'分厚い鋼板を、注文どおりの寸法に', scene: scene3, glyph:3,
+   gname:'ディバイディングシャー', gdesc:'最大40mmの厚板を分割',
+   lead:'船や橋に使われる「厚板」は、厚さ最大40mm。1円玉を約26枚積み重ねたぶんの厚みがあります。この分厚い鋼板を、お客様の注文どおりの寸法に切り分けるのがディバイディングシャー。「ディバイド＝分ける」という意味です。',
+   blade:'ディバイディングシャー用ナイフ', machine:'ディバイディングシャー',
+   cut:'厚さ最大40mmの厚鋼板を、決まった寸法に分割。',
+   becomes:['🚢 船の船体','🌉 橋','🚜 建設機械','⚙️ 産業機械'],
+   more:'厚い板をまっすぐ切るには、刃の硬さと粘り強さの両立が必要です。刃が欠けると製品に傷がつくため、刃の品質が製鉄所の品質を支えています。' },
+ { id:'s4', no:'4', title:'酸洗・冷延工程', sub:'パンの耳を切るように、はしをそろえる', scene: scene4, glyph:4,
+   gname:'サイドトリーマー', gdesc:'鋼板の両はしをそろえる',
+   lead:'鋼板の左右の「はし（耳）」は形が不ぞろいなので、食パンの耳を切り落とすように両側を連続して切りそろえ、板の幅をぴったり決めます。使うのは上下1組×左右2か所の円形ナイフ。回転しながら、流れる鋼板のはしを切り続けます。',
+   blade:'サイドトリーマーナイフ（円形）', machine:'サイドトリーマー',
+   cut:'酸洗・冷延ラインを流れる鋼板の両エッジ。板幅を決める大事な切断。',
+   becomes:['🚗 自動車の外板','🧊 冷蔵庫・洗濯機','🥫 飲料缶'],
+   more:'切り落とした細いはしは「耳」や「トリム屑」と呼ばれ、回収して再び鉄の原料になります。円形ナイフは「丸刃」とも呼ばれ、SHKの主力製品のひとつです。' },
+ { id:'s5', no:'5', title:'棒鋼・形鋼工程', sub:'ビルの骨組みを、運べる長さに', scene: scene5, glyph:5,
+   gname:'コールドシャー', gdesc:'棒鋼・H形鋼を定尺に',
+   lead:'鉄は板だけではありません。ビルの骨組みになるH形鋼、コンクリートの中に入る鉄筋のもとになる棒鋼。こうした長い鋼材を、トラックで運べる決まった長さ（定尺）に切るのがコールドシャーです。「コールド＝冷えた」、つまり冷えてかたくなった鋼材を切ります。',
+   blade:'コールドシャー用ブレード／オンラインブレード', machine:'コールドシャー・各種切断ライン',
+   cut:'冷えてかたくなった棒鋼・H形鋼などを、決まった長さに切断。',
+   becomes:['🏢 ビル・工場の骨組み','🏗️ 鉄筋コンクリート','🌉 橋'],
+   more:'冷えた鋼材は熱いときよりずっとかたく、刃にかかる力も大きくなります。ラインに組み込まれて連続で切る刃は「オンラインブレード」と呼ばれます。' },
+ { id:'s6', no:'6', title:'二次加工（コイルセンターなど）', sub:'製品づくりの一歩手前へ', scene: null, glyph:6,
+   gname:'シャー＆スリッター', gdesc:'板を切る・細く分ける',
+   lead:'製鉄所を出た鋼板は、コイルセンターなどで「使う側の注文」に合わせて加工されます。ここで活躍するのが2種類の刃物。大きな板を一気に切り落とす【シャーブレード】と、板を細長く切り分ける【スリッターナイフ】です。シャーブレードには長さ6mを超える「一本もの」もあり、SHKの技術の見せどころです。',
+   blade:'シャーブレード／スリッターナイフ', machine:'シャーリングマシン・スリッターライン',
+   cut:'鋼板を注文どおりの寸法に切断。または細長い「条（じょう）」に切り分け。',
+   becomes:['🔩 自動車部品・金具','🏠 建材','⚙️ 機械部品'],
+   more:'スリッターナイフは何枚も並べて同時に切るため、1枚ごとの寸法精度がそろっていることが命です。' },
+ { id:'s7', no:'7', title:'リサイクル工程', sub:'旅の終わりは、次の旅の始まり', scene: scene7, glyph:7,
+   gname:'破砕刃', gdesc:'くだいて資源にもどす',
+   lead:'役目を終えた金属くず・廃プラスチック・古タイヤは、破砕機でかみくだかれて小さくなり、もう一度資源として生まれ変わります。2本の軸に並んだ厚い刃がたがいちがいに回転し、かたい物を確実にかみくだく――鉄の旅は、ここでまた最初につながります。',
+   blade:'破砕刃（カッター）', machine:'二軸破砕機・シュレッダー',
+   cut:'金属片・廃プラスチック・古タイヤなどの廃棄物。',
+   becomes:['♻️ 再生資源','🌍 持続可能な社会づくり'],
+   more:'破砕刃は何にぶつかるかわからない過酷な使われ方をするため、欠けにくさ（じん性）が特に重要。摩耗したら再研磨して繰り返し使われます。' }
+];
+
+/* ---------- 俯瞰フロー構築 ---------- */
+function buildOverview(){
+  var band = document.getElementById('flowband');
+  var html = '';
+  SECTIONS.forEach(function(sec, i){
+    html += '<div class="fcard" role="button" tabindex="0" data-target="'+sec.id+'">'
+          + glyph(sec.glyph)
+          + '<div class="no">'+sec.no+'</div>'
+          + '<div class="nm">'+sec.gname+'</div>'
+          + '<div class="ds">'+sec.gdesc+'</div></div>';
+    if (i < SECTIONS.length-1) html += '<div class="farrow" aria-hidden="true">▶</div>';
+  });
+  band.innerHTML = html;
+  band.addEventListener('click', go);
+  band.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(e); } });
+  function go(e){
+    var c = e.target.closest('.fcard'); if(!c) return;
+    var el = document.getElementById(c.getAttribute('data-target'));
+    if (el) el.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+}
+
+/* ---------- 各セクション構築 ---------- */
+function buildSections(){
+  var main = document.getElementById('main');
+  var html = '';
+  SECTIONS.forEach(function(sec){
+    var fig;
+    try {
+      if (sec.id === 's6') {
+        fig = '<div class="figure"><span class="hint">図に触れると説明が出ます</span>' + scene6a() + '</div>'
+            + '<div class="figure" style="margin-top:12px">' + scene6b() + '</div>';
+      } else {
+        fig = '<div class="figure"><span class="hint">図に触れると説明が出ます</span>' + sec.scene() + '</div>';
+      }
+    } catch (err) {
+      fig = '<div class="figure" style="padding:18px"><p style="font-size:13px;color:var(--ink2)">（この図はお使いの環境では表示できません。下の説明をご覧ください。）</p></div>';
+    }
+    html += '<section id="'+sec.id+'"><div class="wrap">'
+      + '<div class="sec-head"><span class="sec-no">'+sec.no+'</span><h2>'+sec.title+'</h2></div>'
+      + '<p class="sec-sub">'+sec.sub+'</p>'
+      + '<p class="lead-text">'+sec.lead+'</p>'
+      + fig
+      + '<div class="cards">'
+      + '<div class="card"><h3>使われる刃物</h3><p>'+sec.blade+'</p></div>'
+      + '<div class="card"><h3>組み込まれる機械</h3><p>'+sec.machine+'</p></div>'
+      + '<div class="card"><h3>何を切る？</h3><p>'+sec.cut+'</p></div>'
+      + '</div>'
+      + '<div class="becomes"><h3>最終的にこんなものに</h3><div class="chips">'
+      + sec.becomes.map(function(b){return '<span class="chip">'+b+'</span>';}).join('')
+      + '</div></div>'
+      + '<details class="more"><summary>もっと知りたい人へ（補足）</summary><div class="inner">'+sec.more+'</div></details>'
+      + '</div></section><hr class="divider">';
+  });
+  main.innerHTML = html;
+}
+
+/* ---------- ツールチップ ---------- */
+function setupTips(){
+  var tip = document.getElementById('tip');
+  var pinned = null;
+  function fill(g){
+    var name = g.getAttribute('data-name') || '';
+    var role = g.getAttribute('data-role') || '';
+    var cut  = g.getAttribute('data-cut') || '';
+    tip.innerHTML = '<div class="t-name">'+name+'</div><div>'+role+'</div>'
+      + (cut ? '<div class="t-cut"><b>切るもの・その先：</b>'+cut+'</div>' : '');
+  }
+  function place(x, y){
+    var pad = 12, w = tip.offsetWidth, h = tip.offsetHeight;
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var nx = x + 16, ny = y + 18;
+    if (nx + w + pad > vw) nx = x - w - 14;
+    if (nx < pad) nx = pad;
+    if (ny + h + pad > vh) ny = y - h - 16;
+    if (ny < pad) ny = pad;
+    tip.style.left = nx + 'px'; tip.style.top = ny + 'px';
+  }
+  function show(g, x, y){ fill(g); tip.classList.add('show'); tip.setAttribute('aria-hidden','false'); place(x, y); }
+  function hide(){ tip.classList.remove('show'); tip.setAttribute('aria-hidden','true'); pinned = null; }
+
+  document.addEventListener('pointerover', function(e){
+    if (e.pointerType !== 'mouse' || pinned) return;
+    var g = e.target.closest('.hit');
+    if (g) show(g, e.clientX, e.clientY);
+  });
+  document.addEventListener('pointermove', function(e){
+    if (e.pointerType !== 'mouse' || pinned) return;
+    if (tip.classList.contains('show') && e.target.closest('.hit')) place(e.clientX, e.clientY);
+  });
+  document.addEventListener('pointerout', function(e){
+    if (e.pointerType !== 'mouse' || pinned) return;
+    if (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest('.hit')) hide();
+  });
+  document.addEventListener('click', function(e){
+    var g = e.target.closest('.hit');
+    if (g){
+      if (pinned === g){ hide(); return; }
+      pinned = g; show(g, e.clientX, e.clientY);
+    } else {
+      hide();
+    }
+  });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') hide(); });
+  window.addEventListener('scroll', hide, {passive:true});
+}
+
+/* ---------- 起動 ---------- */
+function boot(){
+  try { buildOverview(); buildSections(); setupTips(); }
+  catch (err) {
+    var main = document.getElementById('main');
+    if (main && !main.innerHTML) main.innerHTML =
+      '<div class="wrap" style="padding:30px 18px"><p>図解の生成に失敗しました。お手数ですがページを再読み込みしてください。</p></div>';
+  }
+  var loader = document.getElementById('loader');
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){
+    loader.classList.add('done');
+    setTimeout(function(){ loader.remove(); }, 500);
+  });});
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+else boot();
+})();
+</script>
+</body>
+</html>
